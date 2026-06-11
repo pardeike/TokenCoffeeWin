@@ -28,6 +28,7 @@ Implemented:
 - Shared panel/tray menu action set with Open/Close, Log in/Log out state, About, diagnostics export, Enable/Disable Demo Mode, and Quit.
 - Basic Codex native auth and usage client.
 - DPAPI-backed token store on Windows and JSON dev token store on non-Windows.
+- Local tests for JSON dev token persistence, token deletion, and Codex logout clearing stored tokens.
 - Local JSONL quota sample store.
 - Basic Windows power request controller.
 - Preferred power mode settings store.
@@ -207,7 +208,7 @@ Acceptance:
 - Test device-code login on Windows.
 - Verify token storage survives restart through DPAPI.
 - Prove token refresh and unauthorized retry against the real Codex service on Windows.
-- Verify logout clears the token store and UI.
+- Prove logout clears the DPAPI token store on real Windows.
 
 Acceptance:
 

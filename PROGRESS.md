@@ -43,8 +43,12 @@
   - Unauthorized usage fetch retries once with refreshed tokens.
   - Rejected refresh tokens are deleted and reported as needing sign-in.
   - The configured `/backend-api` base path is preserved in the usage URL.
+- Added local auth token store tests:
+  - JSON dev tokens round-trip across store instances.
+  - JSON dev token deletion removes the file.
+  - `CodexNativeClient.LogoutAsync` clears stored tokens.
 - Confirmed `scripts/test.sh` passes:
-  - 35 tests passed.
+  - 38 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`

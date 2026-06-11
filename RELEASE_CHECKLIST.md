@@ -52,6 +52,8 @@ Required evidence:
 - Dashboard screenshot in light mode.
 - Dashboard screenshot in dark mode.
 - Real sign-in screenshot if the tester is comfortable testing it.
+- Restart test showing token persistence after real sign-in.
+- Logout and restart test showing the token store was cleared.
 - `powercfg /requests` while Keep PC awake is active.
 - `powercfg /requests` after switching back to Off.
 - Restart test result showing whether sign-in persisted.

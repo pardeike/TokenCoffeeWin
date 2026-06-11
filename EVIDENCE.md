@@ -4,7 +4,7 @@ This file indexes proof collected for TokenCoffeeWin. Keep raw logs out of git u
 
 ## Local macOS Harness
 
-`scripts/test.sh` passed with 35 tests after the Codex token-refresh client increment.
+`scripts/test.sh` passed with 38 tests after the local auth-token storage increment.
 
 | Date | Artifact | Proves |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ This file indexes proof collected for TokenCoffeeWin. Keep raw logs out of git u
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard.png` | Deterministic dashboard renders in forced light theme, including forecast corridor and low/high segment lines. |
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard-dark.png` | Deterministic dashboard renders in forced dark theme, including forecast corridor and low/high segment lines. |
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-diagnostics.json` | Demo projection, cycle-run forecast summary, input sample summary, and snapshot diagnostics export from the local harness. |
-| 2026-06-11 | `scripts/test.sh` | Tests cover sign-in lifecycle, expired sign-in handling, usage-error fallback text, authentication menu state, runtime demo-mode restore/start behavior, Codex token refresh and unauthorized retry, forecast projection, diagnostics export shape, and default diagnostics path generation. |
+| 2026-06-11 | `scripts/test.sh` | Tests cover sign-in lifecycle, expired sign-in handling, usage-error fallback text, authentication menu state, runtime demo-mode restore/start behavior, Codex token refresh and unauthorized retry, local JSON token storage and logout cleanup, forecast projection, diagnostics export shape, and default diagnostics path generation. |
 
 Current local evidence command:
 
@@ -51,4 +51,4 @@ Each accepted packet should include the Windows version, display scaling, screen
 
 ## Current Limits
 
-Local macOS evidence does not prove Windows tray behavior, taskbar placement, tray menu interaction, DPAPI persistence, SmartScreen behavior, or Windows power requests.
+Local macOS evidence does not prove Windows tray behavior, taskbar placement, tray menu interaction, DPAPI persistence, SmartScreen behavior, real Codex service behavior, or Windows power requests.

@@ -20,6 +20,8 @@ Useful feedback:
 - Screenshot of the dashboard with Windows app mode set to Dark.
 - Screenshot of the tray menu.
 - Screenshot of the dashboard after real sign-in, if they are comfortable testing that.
+- Whether signing in, quitting, and reopening keeps the account signed in through the Windows token store.
+- Whether Log out clears the signed-in state, and reopening still requires sign-in.
 - Output of `powercfg /requests` while `Keep PC awake` is active.
 - Output of `powercfg /requests` after switching back to `Off`.
 - Whether quitting removes the tray icon without leaving an orphan.

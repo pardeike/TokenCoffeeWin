@@ -16,6 +16,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - Sign-in lifecycle handling for cancellation and abandoned-login retry has local model tests.
 - Expired sign-in and empty usage-refresh errors have local model tests and user-facing fallback text.
 - Codex token refresh, unauthorized retry, and rejected refresh-token cleanup have local client tests.
+- The non-Windows JSON dev token store has local persistence/deletion tests, including logout cleanup.
 - Runtime demo mode can be toggled from the app menu while preserving and restoring live quota/auth display state.
 - Forecasting uses a C# port of the macOS app's TokenUsageForecast-style projection, including cycle-run segment/corridor data used by the graph.
 - The demo graph renders day bands, over-limit shading, forecast corridor fill, and low/high forecast segment lines.
