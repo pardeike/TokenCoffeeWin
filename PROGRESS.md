@@ -29,6 +29,7 @@
   - Enable/disable demo mode.
   - Quit.
 - Added active/off tray icon and tooltip state updates tied to the selected power mode.
+- Added local tray presentation tests for Open/Close title, authentication menu title/enabled state, demo menu title/enabled state, active/off icon choice, and power-mode tooltip text.
 - Added tests for authentication menu state and default diagnostics export paths.
 - Added local panel placement tests for bottom-right working-area placement, narrow/short working-area clamping, and negative-coordinate monitor areas.
 - Added runtime demo mode toggle behavior:
@@ -63,7 +64,7 @@
   - Opening the panel refreshes quota when no recent refresh exists.
   - Opening the panel does not refresh quota immediately after a recent refresh.
 - Confirmed `scripts/test.sh` passes:
-  - 51 tests passed.
+  - 56 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`

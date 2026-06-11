@@ -193,32 +193,28 @@ public sealed class App : Application
             return;
         }
 
+        var state = TrayPresentation.From(model, window?.IsVisible == true);
         if (trayIcon is not null)
         {
-            trayIcon.Icon = LoadStatusIcon(model.PowerMode != TokenCoffee.Core.Power.PowerSessionMode.Off);
-            trayIcon.ToolTipText = model.PowerMode switch
-            {
-                TokenCoffee.Core.Power.PowerSessionMode.KeepAwake => "Token Coffee - keeping PC awake",
-                TokenCoffee.Core.Power.PowerSessionMode.KeepAwakeDisplay => "Token Coffee - keeping screen on",
-                _ => "Token Coffee"
-            };
+            trayIcon.Icon = LoadStatusIcon(state.UseActiveIcon);
+            trayIcon.ToolTipText = state.ToolTipText;
         }
 
         if (openCloseMenuItem is not null)
         {
-            openCloseMenuItem.Header = window?.IsVisible == true ? "Close Window" : "Open";
+            openCloseMenuItem.Header = state.OpenCloseTitle;
         }
 
         if (authenticationMenuItem is not null)
         {
-            authenticationMenuItem.Header = model.AuthenticationMenuTitle;
-            authenticationMenuItem.IsEnabled = model.CanPerformAuthenticationMenuAction;
+            authenticationMenuItem.Header = state.AuthenticationTitle;
+            authenticationMenuItem.IsEnabled = state.AuthenticationEnabled;
         }
 
         if (demoModeMenuItem is not null)
         {
-            demoModeMenuItem.Header = model.DemoModeMenuTitle;
-            demoModeMenuItem.IsEnabled = model.CanToggleDemoMode;
+            demoModeMenuItem.Header = state.DemoModeTitle;
+            demoModeMenuItem.IsEnabled = state.DemoModeEnabled;
         }
     }
 

@@ -26,6 +26,7 @@ Implemented:
 - Self-contained `win-x64` publish from macOS.
 - Basic tray app wiring for Windows.
 - Shared panel/tray menu action set with Open/Close, Log in/Log out state, About, diagnostics export, Enable/Disable Demo Mode, and Quit.
+- Local tray presentation tests for Open/Close title, Log in/Log out enabled state, demo-mode enabled state, active/off icon choice, and tooltip text for each power mode.
 - Local panel placement helper that positions the dashboard near the bottom-right working area and clamps it on-screen for narrow, short, and negative-coordinate monitor cases.
 - Basic Codex native auth and usage client.
 - DPAPI-backed token store on Windows and JSON dev token store on non-Windows.
@@ -190,6 +191,7 @@ Acceptance:
 
 Acceptance:
 
+- Local tray presentation tests cover menu labels/enabled state, active/off icon choice, and power-mode tooltip text.
 - Local placement tests cover the bottom-right working-area calculation and on-screen clamping.
 - Friend screenshots confirm tray icon, tray menu, panel placement, and dark-mode panel.
 - Friend tester confirms Open/Close, About, Export Forecast Diagnostics, Log in/Log out, and Quit actions behave as expected.
