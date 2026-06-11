@@ -32,7 +32,7 @@ artifacts/evidence/macos-dev/demo-dashboard-dark.png
 scripts/package-windows.sh
 ```
 
-- Confirm the script reports the expected zip, required runtime files, and `README-Windows.txt`.
+- Confirm the script reports the expected zip, required runtime files, `README-Windows.txt`, and no stale or extra archive entries.
 - Record the zip size in `PROGRESS.md` if it materially changes.
 
 ## Windows Friend Test Gate

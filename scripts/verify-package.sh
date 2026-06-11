@@ -27,7 +27,14 @@ for path in "${required[@]}"; do
   fi
 done
 
-zip_listing="$(unzip -Z1 "$zip_path")"
+published_listing="$(cd "$publish_dir" && find . -type f -print | sed 's#^\./##' | LC_ALL=C sort)"
+zip_listing="$(unzip -Z1 "$zip_path" | grep -v '/$' | LC_ALL=C sort)"
+if [[ "$published_listing" != "$zip_listing" ]]; then
+  echo "Zip contents do not exactly match published files." >&2
+  diff -u <(printf '%s\n' "$published_listing") <(printf '%s\n' "$zip_listing") >&2 || true
+  exit 1
+fi
+
 for path in "${required[@]}"; do
   if ! grep -Fxq "$path" <<<"$zip_listing"; then
     echo "Missing zipped file: $path" >&2

@@ -4,7 +4,7 @@ This file indexes proof collected for TokenCoffeeWin. Keep raw logs out of git u
 
 ## Local macOS Harness
 
-`scripts/test.sh` passed with 59 tests after the packaged Windows README increment.
+`scripts/test.sh` passed with 59 tests after the package stale-entry verification increment.
 
 | Date | Artifact | Proves |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ scripts/export-demo-diagnostics.sh
 dist/TokenCoffeeWin-win-x64.zip
 ```
 
-The package includes `README-Windows.txt`, and `scripts/verify-package.sh` checks that it is present in both the publish directory and zip with expected tester instructions.
+The package includes `README-Windows.txt`, and `scripts/verify-package.sh` checks that it is present in both the publish directory and zip with expected tester instructions. Verification also compares the complete zip file list against the publish directory to catch stale, missing, or extra archive entries.
 
 Latest observed sizes:
 

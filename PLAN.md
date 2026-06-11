@@ -48,7 +48,7 @@ Implemented:
 - Demo diagnostics export command.
 - About window.
 - Release checklist and evidence index.
-- Package verification script.
+- Package verification script that requires runtime files, `README-Windows.txt`, and an exact zip-to-publish file listing.
 
 Not complete yet:
 
@@ -127,7 +127,7 @@ Acceptance:
 
 - `RELEASE_CHECKLIST.md` can be followed without repo-specific guesswork.
 - `EVIDENCE.md` points to the current local evidence and any accepted Windows evidence.
-- `scripts/package-windows.sh` fails if the zip misses required runtime files or `README-Windows.txt`.
+- `scripts/package-windows.sh` recreates the zip from scratch and fails if the zip misses required runtime files, misses `README-Windows.txt`, or contains entries that do not match the publish directory.
 
 ### 1. Core Model Parity
 

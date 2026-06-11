@@ -97,12 +97,12 @@ scripts/test.sh
 scripts/package-windows.sh
 ```
 
-The script publishes and verifies a self-contained unsigned `win-x64` build and writes a zip to:
+The script publishes and verifies a self-contained unsigned `win-x64` build, recreates the zip from scratch, and writes:
 
 ```text
 dist/TokenCoffeeWin-win-x64.zip
 ```
 
-The zip includes `README-Windows.txt` with run instructions and the short friend-test checklist. Friends can test that zip on real Windows machines. See [FRIEND_TESTING.md](FRIEND_TESTING.md).
+The zip includes `README-Windows.txt` with run instructions and the short friend-test checklist. Package verification checks required runtime files, the packaged README, and an exact match between the publish directory and zip entries. Friends can test that zip on real Windows machines. See [FRIEND_TESTING.md](FRIEND_TESTING.md).
 
 Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before treating a zip as release-ready. Accepted proof is tracked in [EVIDENCE.md](EVIDENCE.md).

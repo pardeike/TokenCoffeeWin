@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 rm -rf dist/publish-win-x64
+rm -f dist/TokenCoffeeWin-win-x64.zip
 mkdir -p dist
 
 dotnet publish src/TokenCoffee.App/TokenCoffee.App.csproj \
