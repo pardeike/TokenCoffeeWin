@@ -1,0 +1,89 @@
+# TokenCoffeeWin
+
+TokenCoffeeWin is a Windows-focused port of Token Coffee. It is intentionally a separate repository from the Swift/macOS app.
+
+The implementation uses .NET and Avalonia so the dashboard can be developed and screenshot-checked on macOS while still publishing a Windows tray app.
+
+## Current Status
+
+This is a working MVP scaffold, not full feature parity with the macOS app yet. See [PLAN.md](PLAN.md) for the remaining parity checklist and done criteria.
+
+- macOS development harness runs as a normal Avalonia window.
+- Windows builds are publishable from macOS with the Windows target framework and `win-x64` runtime.
+- Demo/evidence mode renders a deterministic quota dashboard.
+- The dashboard follows Avalonia's effective theme, so Windows can use the OS light/dark app mode. `--theme light|dark|system` can force a theme for local evidence.
+- Real Codex device-code sign-in and usage fetch code is present.
+- Windows power requests are isolated behind a Windows-only controller.
+- Preferred power mode is persisted locally.
+- Demo forecast diagnostics can be exported from the command line.
+- iCloud/CloudKit sync is intentionally absent; Windows v1 is local-only.
+
+## Requirements
+
+- .NET 10 SDK
+- `regionshot` on PATH for local screenshot evidence
+
+No Windows license, Visual Studio license, CrossOver license, VM, or paid cloud runner is required for local development.
+
+## Local Run
+
+```sh
+scripts/run-demo.sh
+```
+
+This runs the macOS development harness with deterministic demo data.
+
+## Screenshot Evidence
+
+```sh
+scripts/capture-local-demo.sh
+```
+
+The script builds the app, launches it with `--demo --open-panel --evidence`, captures the frontmost Avalonia window with RegionShot, and writes artifacts to:
+
+```text
+artifacts/evidence/macos-dev/
+```
+
+Current scripted outputs:
+
+```text
+artifacts/evidence/macos-dev/demo-dashboard.png
+artifacts/evidence/macos-dev/demo-dashboard-dark.png
+```
+
+Use ScreenCaptureKit window capture for Avalonia. RegionShot visible-window capture can include background pixels for this app surface.
+
+## Forecast Diagnostics
+
+```sh
+scripts/export-demo-diagnostics.sh
+```
+
+The script writes:
+
+```text
+artifacts/evidence/macos-dev/demo-diagnostics.json
+```
+
+## Test
+
+```sh
+scripts/test.sh
+```
+
+## Windows Package
+
+```sh
+scripts/package-windows.sh
+```
+
+The script publishes and verifies a self-contained unsigned `win-x64` build and writes a zip to:
+
+```text
+dist/TokenCoffeeWin-win-x64.zip
+```
+
+Friends can test that zip on real Windows machines. See [FRIEND_TESTING.md](FRIEND_TESTING.md).
+
+Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before treating a zip as release-ready. Accepted proof is tracked in [EVIDENCE.md](EVIDENCE.md).

@@ -1,0 +1,22 @@
+# Friend Testing
+
+Ask testers to extract `TokenCoffeeWin-win-x64.zip` and run `TokenCoffee.App.exe`.
+
+Useful feedback:
+
+- Windows version.
+- CPU architecture.
+- Display scaling percentage.
+- Whether SmartScreen blocked the unsigned executable.
+- Whether the tray icon appears in the notification area or overflow menu.
+- Whether left click opens and closes the dashboard.
+- Whether right click opens the menu.
+- Whether the preferred power mode survives app restart.
+- Screenshot of the dashboard in demo mode.
+- Screenshot of the dashboard with Windows app mode set to Dark.
+- Screenshot of the dashboard after real sign-in, if they are comfortable testing that.
+- Output of `powercfg /requests` while `Keep PC awake` is active.
+- Output of `powercfg /requests` after switching back to `Off`.
+- Whether quitting removes the tray icon without leaving an orphan.
+
+Do not expect pixel perfection yet. For this stage, useful results are startup, tray behavior, panel placement, light/dark mode, sign-in behavior, display scaling issues, and whether power requests are set and cleared.

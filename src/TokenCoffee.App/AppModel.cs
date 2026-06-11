@@ -1,0 +1,493 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using Avalonia.Threading;
+using TokenCoffee.App.Power;
+using TokenCoffee.Core.Codex;
+using TokenCoffee.Core.Power;
+using TokenCoffee.Core.Quota;
+using TokenCoffee.Core.Settings;
+
+namespace TokenCoffee.App;
+
+public enum CodexSignInStatus
+{
+    Unknown,
+    NeedsSignIn,
+    StartingSignIn,
+    SigningIn,
+    SignedIn,
+    Failed
+}
+
+public sealed class AppModel : INotifyPropertyChanged, IDisposable
+{
+    private readonly CodexNativeClient quotaClient;
+    private readonly QuotaSampleStore sampleStore;
+    private readonly IPowerController powerController;
+    private readonly AppSettingsStore appSettingsStore;
+    private readonly AppRuntimeOptions options;
+    private CancellationTokenSource? loginCancellation;
+    private PeriodicTimer? refreshTimer;
+    private Task? refreshLoopTask;
+    private PowerSessionMode powerMode;
+    private string? powerErrorMessage;
+    private RateLimitSnapshot? quotaSnapshot;
+    private IReadOnlyList<QuotaSample> quotaSamples = [];
+    private IReadOnlyList<QuotaSample> graphSamples = [];
+    private QuotaProjection projection = QuotaProjectionEngine.Make(null, []);
+    private DateTimeOffset? lastQuotaRefresh;
+    private DateTimeOffset? lastQuotaErrorDate;
+    private string? lastQuotaErrorMessage;
+    private bool isRefreshingQuota;
+    private string quotaSyncStatus = "local";
+    private CodexSignInStatus signInStatus = CodexSignInStatus.Unknown;
+    private CodexDeviceCodeLogin? activeLogin;
+
+    public AppModel(
+        CodexNativeClient quotaClient,
+        QuotaSampleStore sampleStore,
+        IPowerController powerController,
+        AppSettingsStore appSettingsStore,
+        AppRuntimeOptions options)
+    {
+        this.quotaClient = quotaClient;
+        this.sampleStore = sampleStore;
+        this.powerController = powerController;
+        this.appSettingsStore = appSettingsStore;
+        this.options = options;
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public PowerSessionMode PowerMode
+    {
+        get => powerMode;
+        private set => SetField(ref powerMode, value);
+    }
+
+    public string? PowerErrorMessage
+    {
+        get => powerErrorMessage;
+        private set => SetField(ref powerErrorMessage, value);
+    }
+
+    public RateLimitSnapshot? QuotaSnapshot
+    {
+        get => quotaSnapshot;
+        private set => SetField(ref quotaSnapshot, value);
+    }
+
+    public IReadOnlyList<QuotaSample> QuotaSamples
+    {
+        get => quotaSamples;
+        private set => SetField(ref quotaSamples, value);
+    }
+
+    public IReadOnlyList<QuotaSample> GraphSamples
+    {
+        get => graphSamples;
+        private set => SetField(ref graphSamples, value);
+    }
+
+    public QuotaProjection Projection
+    {
+        get => projection;
+        private set => SetField(ref projection, value);
+    }
+
+    public DateTimeOffset? LastQuotaRefresh
+    {
+        get => lastQuotaRefresh;
+        private set => SetField(ref lastQuotaRefresh, value);
+    }
+
+    public DateTimeOffset? LastQuotaErrorDate
+    {
+        get => lastQuotaErrorDate;
+        private set => SetField(ref lastQuotaErrorDate, value);
+    }
+
+    public string? LastQuotaErrorMessage
+    {
+        get => lastQuotaErrorMessage;
+        private set => SetField(ref lastQuotaErrorMessage, value);
+    }
+
+    public bool IsRefreshingQuota
+    {
+        get => isRefreshingQuota;
+        private set => SetField(ref isRefreshingQuota, value);
+    }
+
+    public string QuotaSyncStatus
+    {
+        get => quotaSyncStatus;
+        private set => SetField(ref quotaSyncStatus, value);
+    }
+
+    public CodexSignInStatus SignInStatus
+    {
+        get => signInStatus;
+        private set => SetField(ref signInStatus, value);
+    }
+
+    public CodexDeviceCodeLogin? ActiveLogin
+    {
+        get => activeLogin;
+        private set => SetField(ref activeLogin, value);
+    }
+
+    public DateTimeOffset ReferenceDate =>
+        options.DemoMode && options.EvidenceMode ? DemoQuotaData.ReferenceDate(deterministic: true) : DateTimeOffset.Now;
+
+    public async Task StartAsync()
+    {
+        if (options.DemoMode)
+        {
+            await ApplyDemoAsync().ConfigureAwait(false);
+            return;
+        }
+
+        var settings = await appSettingsStore.LoadAsync().ConfigureAwait(false);
+        await OnUiAsync(() => PowerMode = settings.PreferredPowerMode).ConfigureAwait(false);
+        ApplyPowerMode();
+        QuotaSamples = await sampleStore.LoadAsync().ConfigureAwait(false);
+        UpdateDerivedDisplay(DateTimeOffset.Now);
+        await RefreshQuotaAsync().ConfigureAwait(false);
+        StartRefreshLoop();
+    }
+
+    public void SetPowerMode(PowerSessionMode mode)
+    {
+        if (PowerMode == mode)
+        {
+            return;
+        }
+
+        PowerMode = mode;
+        if (!options.DemoMode)
+        {
+            _ = SavePreferredPowerModeAsync(mode);
+        }
+
+        ApplyPowerMode();
+    }
+
+    public void SetPanelVisible(bool visible)
+    {
+        if (visible && ShouldRefreshQuotaOnPanelOpen(DateTimeOffset.Now))
+        {
+            _ = RefreshQuotaAsync();
+        }
+    }
+
+    public bool ShouldRefreshQuotaOnPanelOpen(DateTimeOffset now)
+    {
+        if (options.DemoMode || IsRefreshingQuota)
+        {
+            return false;
+        }
+
+        return LastQuotaRefresh is null || now - LastQuotaRefresh.Value >= TimeSpan.FromSeconds(60);
+    }
+
+    public byte[] ForecastDiagnosticsData(DateTimeOffset? generatedAt = null)
+    {
+        return QuotaForecastDiagnosticExporter.MakeDiagnosticsData(
+            QuotaSnapshot,
+            QuotaSamples,
+            ReferenceDate,
+            QuotaSyncStatus,
+            generatedAt);
+    }
+
+    private void ApplyPowerMode()
+    {
+        try
+        {
+            powerController.Apply(PowerMode);
+            PowerErrorMessage = null;
+        }
+        catch (Exception error)
+        {
+            PowerErrorMessage = error.Message;
+        }
+    }
+
+    private async Task SavePreferredPowerModeAsync(PowerSessionMode mode)
+    {
+        try
+        {
+            await appSettingsStore.SaveAsync(new AppSettings(mode)).ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            await OnUiAsync(() => PowerErrorMessage = error.Message).ConfigureAwait(false);
+        }
+    }
+
+    public async Task RefreshQuotaAsync()
+    {
+        if (options.DemoMode || IsRefreshingQuota)
+        {
+            return;
+        }
+
+        IsRefreshingQuota = true;
+        try
+        {
+            var result = await quotaClient.FetchAsync().ConfigureAwait(false);
+            var snapshot = result.Response.CodexSnapshot;
+            var capturedAt = DateTimeOffset.Now;
+            var samples = await sampleStore.LoadAsync(now: capturedAt).ConfigureAwait(false);
+            if (QuotaSample.FromSnapshot(snapshot, capturedAt) is { } sample)
+            {
+                samples = await sampleStore.MergeAsync([sample], now: capturedAt).ConfigureAwait(false);
+            }
+
+            await OnUiAsync(() =>
+            {
+                QuotaSnapshot = snapshot;
+                QuotaSamples = samples;
+                LastQuotaRefresh = capturedAt;
+                LastQuotaErrorDate = null;
+                LastQuotaErrorMessage = null;
+                SignInStatus = CodexSignInStatus.SignedIn;
+                QuotaSyncStatus = "local";
+                UpdateDerivedDisplay(capturedAt);
+                IsRefreshingQuota = false;
+            }).ConfigureAwait(false);
+        }
+        catch (CodexClientException error) when (error.NeedsSignIn)
+        {
+            await OnUiAsync(() =>
+            {
+                SignInStatus = CodexSignInStatus.NeedsSignIn;
+                LastQuotaErrorDate = null;
+                LastQuotaErrorMessage = null;
+                IsRefreshingQuota = false;
+            }).ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            await OnUiAsync(() =>
+            {
+                LastQuotaErrorDate = DateTimeOffset.Now;
+                LastQuotaErrorMessage = error.Message;
+                IsRefreshingQuota = false;
+            }).ConfigureAwait(false);
+        }
+    }
+
+    public async Task BeginCodexSignInAsync()
+    {
+        if (options.DemoMode || SignInStatus is CodexSignInStatus.StartingSignIn or CodexSignInStatus.SigningIn)
+        {
+            return;
+        }
+
+        CancelLogin();
+        SignInStatus = CodexSignInStatus.StartingSignIn;
+        LastQuotaErrorDate = null;
+        LastQuotaErrorMessage = null;
+        loginCancellation = new CancellationTokenSource();
+
+        try
+        {
+            var login = await quotaClient.BeginDeviceCodeLoginAsync(loginCancellation.Token).ConfigureAwait(false);
+            await OnUiAsync(() =>
+            {
+                ActiveLogin = login;
+                SignInStatus = CodexSignInStatus.SigningIn;
+            }).ConfigureAwait(false);
+
+            _ = CompleteLoginAsync(login, loginCancellation.Token);
+        }
+        catch (Exception error)
+        {
+            await OnUiAsync(() =>
+            {
+                ActiveLogin = null;
+                SignInStatus = CodexSignInStatus.Failed;
+                LastQuotaErrorDate = DateTimeOffset.Now;
+                LastQuotaErrorMessage = error.Message;
+            }).ConfigureAwait(false);
+        }
+    }
+
+    public void CancelCodexSignIn()
+    {
+        CancelLogin();
+        ActiveLogin = null;
+        SignInStatus = CodexSignInStatus.NeedsSignIn;
+    }
+
+    public async Task LogoutCodexAsync()
+    {
+        CancelLogin();
+        await quotaClient.LogoutAsync().ConfigureAwait(false);
+        await OnUiAsync(() =>
+        {
+            ActiveLogin = null;
+            QuotaSnapshot = null;
+            SignInStatus = CodexSignInStatus.NeedsSignIn;
+            LastQuotaErrorDate = null;
+            LastQuotaErrorMessage = null;
+            UpdateDerivedDisplay(DateTimeOffset.Now);
+        }).ConfigureAwait(false);
+    }
+
+    public void Dispose()
+    {
+        refreshTimer?.Dispose();
+        loginCancellation?.Cancel();
+        loginCancellation?.Dispose();
+        powerController.Apply(PowerSessionMode.Off);
+        powerController.Dispose();
+    }
+
+    private async Task ApplyDemoAsync()
+    {
+        var filePath = Path.Combine(AppContext.BaseDirectory, "Resources", "DemoQuotaData.json");
+        var data = await DemoQuotaData.LoadAsync(filePath).ConfigureAwait(false);
+        var scenario = data.MakeScenario(DemoQuotaData.ReferenceDate(options.EvidenceMode));
+        await OnUiAsync(() =>
+        {
+            QuotaSnapshot = scenario.Snapshot;
+            QuotaSamples = scenario.Samples;
+            LastQuotaRefresh = scenario.Now;
+            LastQuotaErrorDate = null;
+            LastQuotaErrorMessage = null;
+            QuotaSyncStatus = "local";
+            SignInStatus = CodexSignInStatus.SignedIn;
+            UpdateDerivedDisplay(scenario.Now);
+        }).ConfigureAwait(false);
+    }
+
+    private async Task CompleteLoginAsync(CodexDeviceCodeLogin login, CancellationToken cancellationToken)
+    {
+        if (login.LoginId is null || login.UserCode is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await quotaClient.CompleteDeviceCodeLoginAsync(login.LoginId, login.UserCode, cancellationToken)
+                .ConfigureAwait(false);
+            await OnUiAsync(() =>
+            {
+                ActiveLogin = null;
+                SignInStatus = CodexSignInStatus.Unknown;
+            }).ConfigureAwait(false);
+            await RefreshQuotaAsync().ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception error)
+        {
+            await OnUiAsync(() =>
+            {
+                ActiveLogin = null;
+                SignInStatus = CodexSignInStatus.Failed;
+                LastQuotaErrorDate = DateTimeOffset.Now;
+                LastQuotaErrorMessage = error.Message;
+            }).ConfigureAwait(false);
+        }
+    }
+
+    private void StartRefreshLoop()
+    {
+        refreshTimer = new PeriodicTimer(TimeSpan.FromSeconds(60));
+        refreshLoopTask = Task.Run(async () =>
+        {
+            while (refreshTimer is not null && await refreshTimer.WaitForNextTickAsync().ConfigureAwait(false))
+            {
+                await RefreshQuotaAsync().ConfigureAwait(false);
+            }
+        });
+    }
+
+    private void CancelLogin()
+    {
+        loginCancellation?.Cancel();
+        loginCancellation?.Dispose();
+        loginCancellation = null;
+    }
+
+    private void UpdateDerivedDisplay(DateTimeOffset now)
+    {
+        Projection = QuotaProjectionEngine.Make(QuotaSnapshot, QuotaSamples, now);
+        GraphSamples = DisplayGraphSamples(QuotaSnapshot, QuotaSamples, now);
+    }
+
+    private static IReadOnlyList<QuotaSample> DisplayGraphSamples(
+        RateLimitSnapshot? snapshot,
+        IReadOnlyList<QuotaSample> samples,
+        DateTimeOffset now)
+    {
+        if (snapshot?.Secondary?.ResetDate is null || snapshot.Secondary.WindowDurationMins is null)
+        {
+            return [];
+        }
+
+        var resetDate = snapshot.Secondary.ResetDate.Value;
+        var startDate = resetDate.AddMinutes(-snapshot.Secondary.WindowDurationMins.Value);
+        var limitId = snapshot.LimitId ?? "codex";
+        var displaySamples = samples
+            .Where(sample => sample.LimitId == limitId && sample.CapturedAt >= startDate && sample.CapturedAt <= now)
+            .OrderBy(sample => sample.CapturedAt)
+            .ToArray();
+        return displaySamples.Length <= 480 ? displaySamples : Sample(displaySamples, 480);
+    }
+
+    private static IReadOnlyList<QuotaSample> Sample(IReadOnlyList<QuotaSample> samples, int maximumPointCount)
+    {
+        var lastIndex = samples.Count - 1;
+        var step = (double)lastIndex / (maximumPointCount - 1);
+        var result = new List<QuotaSample>(maximumPointCount);
+        var previousIndex = -1;
+        for (var outputIndex = 0; outputIndex < maximumPointCount; outputIndex++)
+        {
+            var sourceIndex = Math.Min(lastIndex, (int)Math.Round(outputIndex * step));
+            if (sourceIndex == previousIndex)
+            {
+                continue;
+            }
+
+            result.Add(samples[sourceIndex]);
+            previousIndex = sourceIndex;
+        }
+
+        if (result[^1] != samples[^1])
+        {
+            result[^1] = samples[^1];
+        }
+
+        return result;
+    }
+
+    private static Task OnUiAsync(Action action)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            action();
+            return Task.CompletedTask;
+        }
+
+        return Dispatcher.UIThread.InvokeAsync(action).GetTask();
+    }
+
+    private bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return false;
+        }
+
+        field = value;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        return true;
+    }
+}

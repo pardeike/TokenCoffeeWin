@@ -1,0 +1,71 @@
+# Release Checklist
+
+Use this checklist before calling a Windows zip release-ready.
+
+## Local Baseline
+
+- Confirm the worktree only contains intended changes.
+- Run tests:
+
+```sh
+scripts/test.sh
+```
+
+- Capture local evidence:
+
+```sh
+scripts/capture-local-demo.sh
+```
+
+- Inspect both screenshots:
+
+```text
+artifacts/evidence/macos-dev/demo-dashboard.png
+artifacts/evidence/macos-dev/demo-dashboard-dark.png
+```
+
+## Package
+
+- Publish and verify the Windows zip:
+
+```sh
+scripts/package-windows.sh
+```
+
+- Confirm the script reports the expected zip and required files.
+- Record the zip size in `PROGRESS.md` if it materially changes.
+
+## Windows Friend Test Gate
+
+Before a public Windows release, collect at least one tester packet under:
+
+```text
+artifacts/evidence/windows-friend/YYYY-MM-DD-description/
+```
+
+Required evidence:
+
+- Windows version, architecture, and display scaling.
+- Tray icon screenshot.
+- Tray menu screenshot.
+- Dashboard screenshot in light mode.
+- Dashboard screenshot in dark mode.
+- Real sign-in screenshot if the tester is comfortable testing it.
+- `powercfg /requests` while Keep PC awake is active.
+- `powercfg /requests` after switching back to Off.
+- Restart test result showing whether sign-in persisted.
+- Quit test result showing no orphaned tray icon.
+
+## Release Decision
+
+- Decide and document whether the zip is signed or intentionally unsigned.
+- If unsigned, document the expected SmartScreen warning in `README.md` and `FRIEND_TESTING.md`.
+- Confirm installer/MSIX/winget/auto-update remain out of scope for v1.
+- Confirm known Windows limitations are documented.
+
+## Final Docs
+
+- `README.md` matches the package contents.
+- `FRIEND_TESTING.md` matches the current tester flow.
+- `EVIDENCE.md` references the latest accepted local and Windows evidence.
+- `PROGRESS.md` has the latest completed work and next known gaps.

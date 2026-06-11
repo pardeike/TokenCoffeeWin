@@ -1,0 +1,55 @@
+Unable to find a valid E5 in provided path /System/Library/PrivateFrameworks/TextRecognition.framework/Resources/cr_tr_model_latincyrillic_v3_e5.mlmodelc.bundle/. Found bundles : { }. Expected : { H14G.N301.bundle H14G.bundle H14.bundle H14P.bundle H14S.bundle H14C.bundle H14D.bundle universal.bundle jit.bundle }. @ GetE5PathFromCompositeBundleUnable to find a valid E5 in provided path /System/Library/PrivateFrameworks/TextRecognition.framework/Resources/cr_td_model_v3_e5.mlmodelc.bundle/. Found bundles : { }. Expected : { H14G.N301.bundle H14G.bundle H14.bundle H14P.bundle H14S.bundle H14C.bundle H14D.bundle universal.bundle jit.bundle }. @ GetE5PathFromCompositeBundleUnable to find a valid E5 in provided path /System/Library/PrivateFrameworks/TextRecognition.framework/Resources/cr_orientation_model_v1_e5.mlmodelc.bundle/. Found bundles : { }. Expected : { H14G.N301.bundle H14G.bundle H14.bundle H14P.bundle H14S.bundle H14C.bundle H14D.bundle universal.bundle jit.bundle }. @ GetE5PathFromCompositeBundleimage: /Users/ap/Projects/TokenCoffeeWin/artifacts/evidence/macos-dev/demo-dashboard.png
+size: 956x600 px
+layout: 120x38 chars
+                                                                                                                        
+ +|| | |++||                                     Token Coffee                                                         + 
+   --  |+-+  --                                                                                                         
+   --   --                                                                                                              
+ |                                                                                                                      
+ | |----------        ---------                                                                                -----    
+ | |                                                                                                          ||    |   
+ | |           Off                Keep PC awake               Keep screen on                                  |---  |   
+ |  ----------        ---------                                                                                -----    
+ |                                                                                                                      
+                                                                                                                        
+                                                                                                                        
+                                                                                                                        
+  72% estimate 96-145%                                                                              Sat 06:17           
+                                                                                                                        
+                                                                                                                        
+ |                                                                                                                      
+ |                                                                                                                      
+ |                                                                                                                  |   
+ |                                                                                                                      
+ |                                                                                                                      
+ |                                                                                                                      
+ | 100                                                                                                                  
+ |                                                                                                                      
+ |                                                                                       --                             
+ | 75                                                                                   +| |                            
+ |                                                                                       +-                             
+ | 50                                                                -                  -                               
+ |                                                                                                                      
+ |                                                                   -                                                  
+ | 25                                                                                                                   
+ |                                                                                                                      
+ | | |                                                                                                                  
+ |  -                                                                                                                   
+ |                                                                                                                      
+ |                                                                                                                      
+ + 5h 45% -> 14:56 • local          ----------------------------------------------------------------- slow down       + 
+                                                                                                                        
+
+ocr:
+- [x=394 y=14 w=170 h=26 confidence=1.00] "Token Coffee"
+- [x=120 y=96 w=42 h=22 confidence=1.00] "Off"
+- [x=274 y=96 w=181 h=28 confidence=1.00] "Keep PC awake"
+- [x=500 y=98 w=180 h=26 confidence=1.00] "Keep screen on"
+- [x=20 y=174 w=408 h=60 confidence=1.00] "72% estimate 96-145%"
+- [x=798 y=194 w=134 h=28 confidence=1.00] "Sat 06:17"
+- [x=30 y=344 w=32 h=18 confidence=1.00] "100"
+- [x=28 y=384 w=26 h=18 confidence=1.00] "75"
+- [x=28 y=422 w=24 h=20 confidence=1.00] "50"
+- [x=28 y=462 w=26 h=20 confidence=1.00] "25"
+- [x=24 y=564 w=254 h=24 confidence=1.00] "5h 45% -> 14:56 • local"
+- [x=814 y=568 w=116 h=21 confidence=1.00] "slow down"

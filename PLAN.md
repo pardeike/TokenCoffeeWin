@@ -1,0 +1,243 @@
+# TokenCoffeeWin Plan
+
+## Goal
+
+Build a release-ready Windows version of Token Coffee in this separate repository. The v1 package target is a polished self-contained zip, not an installer. It should match the macOS app's core workflow closely enough for real use:
+
+- Windows notification-area tray app instead of macOS menu-bar app.
+- Compact 480x272 dashboard with the same information shape and visual density.
+- Off, Keep PC awake, and Keep screen on modes.
+- ChatGPT/Codex device-code sign-in, token refresh, usage fetch, local sample history, and quota forecasting.
+- Light/dark UI following the Windows app theme.
+- Evidence-based development with local macOS screenshots and real Windows screenshots from testers.
+
+CloudKit/iCloud sync is out of scope for Windows v1. The Windows app is local-only.
+Code signing is a release gate decision, not an implementation requirement for the local work cycle.
+
+## Current State
+
+The repository is a working MVP scaffold, not a full converted app yet.
+
+Implemented:
+
+- .NET/Avalonia solution with a macOS development harness and a Windows target.
+- Deterministic demo dashboard.
+- RegionShot screenshot evidence for light/system and forced dark mode.
+- Self-contained `win-x64` publish from macOS.
+- Basic tray app wiring for Windows.
+- Basic Codex native auth and usage client.
+- DPAPI-backed token store on Windows and JSON dev token store on non-Windows.
+- Local JSONL quota sample store.
+- Basic Windows power request controller.
+- Preferred power mode settings store.
+- Demo diagnostics export command.
+- Release checklist and evidence index.
+- Package verification script.
+
+Not complete yet:
+
+- Full parity with the macOS forecasting engine and graph rendering.
+- Windows tray/window behavior proven on real Windows.
+- Real Codex sign-in and usage fetch proven on real Windows.
+- Power behavior proven with `powercfg /requests`.
+- Real Windows evidence for settings persistence and panel-open refresh behavior.
+- Login cancellation/restart robustness matching the macOS model.
+- About/menu/diagnostic actions matching the macOS app.
+- Windows screenshots for display scaling, light/dark mode, tray placement, and real usage.
+
+## Development Rules
+
+- Keep this as its own Windows-focused repository. Do not share a codebase with the Swift/macOS app.
+- Continue developing primarily on macOS through the Avalonia `net10.0` harness.
+- Keep Windows APIs isolated behind small interfaces/factories so the macOS harness keeps building and running.
+- Avoid paid dependencies, Visual Studio-only workflows, CrossOver, local Windows VMs, or heavy virtualization.
+- Prefer boring .NET/Avalonia code over clever cross-platform abstractions.
+- Keep package output unsigned for now. Signing and installers are separate release-hardening work.
+- Keep `scripts/test.sh`, `scripts/capture-local-demo.sh`, `scripts/export-demo-diagnostics.sh`, and `scripts/package-windows.sh` as the canonical local cycle.
+- Use `RELEASE_CHECKLIST.md` before calling a zip release-ready.
+- Record accepted proof in `EVIDENCE.md`.
+
+## Evidence Rules
+
+Every UI-facing change should leave evidence.
+
+Local macOS evidence:
+
+```sh
+scripts/test.sh
+scripts/capture-local-demo.sh
+scripts/export-demo-diagnostics.sh
+```
+
+Expected local screenshot outputs:
+
+```text
+artifacts/evidence/macos-dev/demo-dashboard.png
+artifacts/evidence/macos-dev/demo-dashboard-dark.png
+artifacts/evidence/macos-dev/demo-diagnostics.json
+```
+
+Windows tester evidence should be stored under:
+
+```text
+artifacts/evidence/windows-friend/YYYY-MM-DD-description/
+```
+
+Ask testers for:
+
+- Windows version and display scaling percentage.
+- Screenshot of the tray icon/menu.
+- Screenshot of the dashboard in light mode.
+- Screenshot of the dashboard in dark mode.
+- Screenshot after real sign-in, if they are comfortable testing that.
+- `powercfg /requests` while Keep PC awake is active.
+- `powercfg /requests` after switching back to Off.
+
+## Parity Work
+
+### 0. Work-Cycle Hardening
+
+- Keep release gates explicit:
+  - Tests pass.
+  - Local light/dark screenshots are current.
+  - Demo diagnostics export is current.
+  - Windows package verification passes.
+  - At least one real Windows tester packet is accepted.
+  - Signing decision is recorded.
+- Keep package shape to a polished zip for v1.
+- Keep installer, MSIX, winget, and auto-update out of v1.
+
+Acceptance:
+
+- `RELEASE_CHECKLIST.md` can be followed without repo-specific guesswork.
+- `EVIDENCE.md` points to the current local evidence and any accepted Windows evidence.
+- `scripts/package-windows.sh` fails if the zip misses required runtime files.
+
+### 1. Core Model Parity
+
+- Port the macOS model behavior that is still missing:
+  - Demo mode toggle that preserves/restores live state.
+  - Robust sign-in restart after abandoned login.
+  - Clearer login and usage error messages.
+- Keep CloudKit excluded, but preserve local sample retention and merge semantics.
+- Add tests for model state transitions that do not require Windows.
+
+Acceptance:
+
+- `scripts/test.sh` passes.
+- Local demo still screenshots correctly.
+- Manual run can start, refresh, enter sign-in, cancel sign-in, and return to needs-sign-in state.
+
+### 2. Forecasting Parity
+
+- Replace the simplified Windows projection with a closer port of the macOS forecast behavior.
+- Preserve the seven-day window, sample filtering, sample dedupe, burst-aware projection, low/high range, and pace states.
+- Add fixture-based tests that lock down the demo scenario and at least one bursty-history scenario.
+
+Acceptance:
+
+- Demo dashboard values still match the expected evidence scenario.
+- Forecast tests cover low/high estimates and pace state.
+- Graph input data includes enough structure to render forecast bands/segments.
+
+### 3. Graph and UI Parity
+
+- Bring the graph closer to the macOS app:
+  - Full seven-day x-axis.
+  - Alternating local-day bands.
+  - Forecast corridor or low/high visual range.
+  - Over-limit red section.
+  - Renew deadline bar.
+  - Monospaced digits where the original uses them.
+- Keep the current compact dashboard dimensions unless Windows display scaling proves a need to adjust.
+- Keep text and controls readable in light and dark mode.
+
+Acceptance:
+
+- `scripts/capture-local-demo.sh` produces good light/system and dark screenshots.
+- No clipped text at 480x272 in the demo scenario.
+- First Windows tester screenshots show acceptable layout at common scaling values.
+
+### 4. Tray and Window Behavior
+
+- Prove and refine Windows tray behavior:
+  - Tray icon appears in the notification area or overflow.
+  - Left click toggles the dashboard.
+  - Right click opens a menu.
+  - Window positions near the taskbar tray area and remains on screen with display scaling.
+  - Active/off tray icon updates when power mode changes.
+- Add menu actions:
+  - Open/Close.
+  - Log in/Log out with correct enabled state.
+  - About.
+  - Quit.
+  - Optional diagnostic/demo entries.
+
+Acceptance:
+
+- Friend screenshots confirm tray icon, tray menu, panel placement, and dark-mode panel.
+- No obvious duplicate windows or orphaned tray icons after quit.
+
+### 5. Windows Power Behavior
+
+- Validate the current `PowerCreateRequest`/`PowerSetRequest` implementation on real Windows.
+- Confirm Off clears system/display requests.
+- Decide whether any Windows lid-close behavior is worth documenting. Do not promise macOS-style closed-lid behavior unless it is actually proven.
+
+Acceptance:
+
+- Friend `powercfg /requests` output shows Token Coffee while Keep PC awake is active.
+- `powercfg /requests` no longer shows Token Coffee after Off or Quit.
+- The README clearly documents Windows power behavior and limitations.
+
+### 6. Real Codex Flow
+
+- Test device-code login on Windows.
+- Verify token storage survives restart through DPAPI.
+- Verify token refresh and unauthorized retry.
+- Verify logout clears the token store and UI.
+
+Acceptance:
+
+- Tester can sign in, see real quota, restart the app, and still see quota without signing in again.
+- Logout returns to needs-sign-in and removes stored tokens.
+- Error states are comprehensible in the compact panel.
+
+### 7. Packaging
+
+- Keep `scripts/package-windows.sh` as the no-license local packaging path.
+- Keep self-contained zip until a real installer is justified.
+- Later evaluate:
+  - Framework-dependent smaller zip.
+  - Single-file size tradeoffs.
+  - Code signing.
+  - Installer/startup integration.
+
+Acceptance:
+
+- `scripts/package-windows.sh` publishes from macOS.
+- The zip extracts and starts on a friend's Windows machine.
+- README and friend-testing docs match the package contents.
+
+## Done Criteria For Windows v1
+
+Windows v1 is done when:
+
+- `scripts/test.sh` passes.
+- `scripts/capture-local-demo.sh` produces current light and dark evidence.
+- `scripts/export-demo-diagnostics.sh` produces current forecast diagnostics.
+- `scripts/package-windows.sh` produces a tested `win-x64` zip.
+- At least one real Windows tester has verified startup, tray behavior, light/dark dashboard, real sign-in, token persistence after restart, and power requests.
+- The signing decision is recorded as signed or intentionally unsigned.
+- Known limitations are documented in README and friend-testing notes.
+- iCloud/CloudKit remains explicitly out of scope.
+
+## Out Of Scope For Windows V1
+
+- iCloud/CloudKit sync or any cross-device history sync.
+- Installer, MSIX, winget, Microsoft Store, auto-update, or startup integration.
+- macOS-style closed-lid/clamshell promises.
+- Local Windows VM, CrossOver, or Visual Studio-only workflows.
+- Shared Swift/C# codebase or cross-platform core extraction.
+- Pixel-perfect macOS UI matching.
+- Windows architectures beyond `win-x64` unless tester evidence shows demand.

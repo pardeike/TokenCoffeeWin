@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+zip_path="${1:-dist/TokenCoffeeWin-win-x64.zip}"
+publish_dir="${2:-dist/publish-win-x64}"
+
+if [[ ! -f "$zip_path" ]]; then
+  echo "Missing zip: $zip_path" >&2
+  exit 1
+fi
+
+required=(
+  "TokenCoffee.App.exe"
+  "Resources/DemoQuotaData.json"
+  "av_libglesv2.dll"
+  "libHarfBuzzSharp.dll"
+  "libSkiaSharp.dll"
+)
+
+for path in "${required[@]}"; do
+  if [[ ! -f "$publish_dir/$path" ]]; then
+    echo "Missing published file: $publish_dir/$path" >&2
+    exit 1
+  fi
+done
+
+zip_listing="$(unzip -Z1 "$zip_path")"
+for path in "${required[@]}"; do
+  if ! grep -Fxq "$path" <<<"$zip_listing"; then
+    echo "Missing zipped file: $path" >&2
+    exit 1
+  fi
+done
+
+du -sh "$zip_path" "$publish_dir"
