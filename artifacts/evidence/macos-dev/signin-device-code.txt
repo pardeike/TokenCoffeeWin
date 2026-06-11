@@ -1,0 +1,52 @@
+Unable to find a valid E5 in provided path /System/Library/PrivateFrameworks/TextRecognition.framework/Resources/cr_tr_model_latincyrillic_v3_e5.mlmodelc.bundle/. Found bundles : { }. Expected : { H14G.N301.bundle H14G.bundle H14.bundle H14P.bundle H14S.bundle H14C.bundle H14D.bundle universal.bundle jit.bundle }. @ GetE5PathFromCompositeBundleUnable to find a valid E5 in provided path /System/Library/PrivateFrameworks/TextRecognition.framework/Resources/cr_td_model_v3_e5.mlmodelc.bundle/. Found bundles : { }. Expected : { H14G.N301.bundle H14G.bundle H14.bundle H14P.bundle H14S.bundle H14C.bundle H14D.bundle universal.bundle jit.bundle }. @ GetE5PathFromCompositeBundleUnable to find a valid E5 in provided path /System/Library/PrivateFrameworks/TextRecognition.framework/Resources/cr_orientation_model_v1_e5.mlmodelc.bundle/. Found bundles : { }. Expected : { H14G.N301.bundle H14G.bundle H14.bundle H14P.bundle H14S.bundle H14C.bundle H14D.bundle universal.bundle jit.bundle }. @ GetE5PathFromCompositeBundleimage: /Users/ap/Projects/TokenCoffeeWin/artifacts/evidence/macos-dev/signin-device-code.png
+size: 960x600 px
+layout: 120x38 chars
+
+  |++| |  |
+  |++|                                           Token Coffee
+   --
+
+                                                                                                               -----
+                                                                                                              ||    |
+               Off                Keep PC awake Keep screen on                                                |+--  |
+                                                                                                               -----
+
+
+
+
+
+
+
+
+
+                               Token Coffee Device Code
+
+
+                   Enter this code when the browser asks for a device code.
+
+
+
+                                       LOCAL-1234
+
+
+                           ----            ----   ----            ----   ---               --
+                          ||                  || ||                  || ||                  ||
+                          ||    Open          || ||    Copy          || ||   Cancel         ||
+                          |+---            ---+| |+---            ---+| |+--               -+|
+                           ----            ----   ----            ----   ---               --
+
+
+
+
+
+
+ocr:
+- [x=394 y=16 w=170 h=24 confidence=1.00] "Token Coffee"
+- [x=122 y=96 w=38 h=22 confidence=1.00] "Off"
+- [x=276 y=96 w=412 h=28 confidence=1.00] "Keep PC awake Keep screen on"
+- [x=252 y=272 w=456 h=36 confidence=1.00] "Token Coffee Device Code"
+- [x=152 y=320 w=668 h=28 confidence=1.00] "Enter this code when the browser asks for a device code."
+- [x=312 y=370 w=342 h=48 confidence=1.00] "LOCAL-1234"
+- [x=262 y=464 w=70 h=30 confidence=1.00] "Open"
+- [x=443 y=465 w=74 h=35 confidence=1.00] "Copy"
+- [x=618 y=464 w=96 h=26 confidence=1.00] "Cancel"

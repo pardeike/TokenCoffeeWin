@@ -11,6 +11,7 @@ How to run:
 Useful checks:
 
 - Left click the tray icon to open or close the dashboard.
+- Drag the dashboard from an empty area, quit, reopen, and confirm the dashboard returns to the moved position while staying on-screen.
 - Right click the tray icon and confirm the menu contains Open or Close, About, Export Forecast Diagnostics, Log in or Log out, Enable or Disable Demo Mode, and Quit Token Coffee.
 - Try Enable Demo Mode and confirm the dashboard shows 72%.
 - Switch between Off, Keep PC awake, and Keep screen on.
@@ -25,4 +26,5 @@ Please report:
 - Whether SmartScreen warned or blocked launch.
 - Screenshots of the tray menu, demo dashboard, dark-mode dashboard, and any real signed-in dashboard you are comfortable sharing.
 - Whether the dashboard opens near the taskbar notification area and stays fully on-screen.
+- Whether the dashboard remembers a moved position after quit and reopen.
 - Whether quitting removes the tray icon without leaving an orphan.

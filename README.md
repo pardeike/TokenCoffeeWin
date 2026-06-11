@@ -14,6 +14,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - The dashboard follows Avalonia's effective theme, so Windows can use the OS light/dark app mode. `--theme light|dark|system` can force a theme for local evidence.
 - Real Codex device-code sign-in and usage fetch code is present.
 - Sign-in lifecycle handling for cancellation, completion refresh, and abandoned-login retry has local model tests.
+- A Debug-only mock Codex auth mode captures local sign-in and cancel UI evidence without touching the live service.
 - Expired sign-in and empty usage-refresh errors have local model tests and user-facing fallback text.
 - Codex device-code request, pending poll, token exchange, and auth-token storage have local fake-service client tests.
 - Codex token refresh, unauthorized retry, and rejected refresh-token cleanup have local client tests.
@@ -24,6 +25,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - The tray and in-panel menus share actions for Open/Close, About, Log in/Log out, Export Forecast Diagnostics, Enable/Disable Demo Mode, and Quit.
 - Tray menu labels, enabled states, active/off icon choice, and power-mode tooltip text have local presentation tests.
 - The tray panel placement math is locally tested to clamp the dashboard inside the screen working area.
+- On Windows, the borderless dashboard can be dragged from non-button areas and restores its last saved position on the next launch.
 - Windows power requests are isolated behind a Windows-only controller, with local tests for Off/System/Display request mapping.
 - Preferred power mode is persisted locally.
 - AppModel tests cover preferred power mode load/save and panel-open quota refresh throttling.
@@ -63,9 +65,20 @@ Current scripted outputs:
 ```text
 artifacts/evidence/macos-dev/demo-dashboard.png
 artifacts/evidence/macos-dev/demo-dashboard-dark.png
+artifacts/evidence/macos-dev/signin-needs-signin.png
+artifacts/evidence/macos-dev/signin-device-code.png
+artifacts/evidence/macos-dev/signin-cancelled.png
 ```
 
 Use ScreenCaptureKit window capture for Avalonia. RegionShot visible-window capture can include background pixels for this app surface.
+
+## Sign-In Smoke Evidence
+
+```sh
+scripts/capture-signin-smoke.sh
+```
+
+This Debug local harness uses `--mock-codex-auth` to avoid the live Codex service, enters the device-code screen, presses Cancel, and captures the returned needs-sign-in state.
 
 ## Forecast Diagnostics
 

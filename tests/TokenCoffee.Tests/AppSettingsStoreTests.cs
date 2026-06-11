@@ -28,6 +28,19 @@ public sealed class AppSettingsStoreTests
     }
 
     [Fact]
+    public async Task StoreRoundTripsPanelPosition()
+    {
+        var filePath = TemporaryFilePath();
+        var store = new AppSettingsStore(filePath);
+
+        await store.SaveAsync(new AppSettings(PowerSessionMode.KeepAwake, new AppWindowPosition(120, 240)));
+        var settings = await store.LoadAsync();
+
+        Assert.Equal(PowerSessionMode.KeepAwake, settings.PreferredPowerMode);
+        Assert.Equal(new AppWindowPosition(120, 240), settings.PanelPosition);
+    }
+
+    [Fact]
     public async Task LoadDefaultsToOffWhenFileIsInvalid()
     {
         var filePath = TemporaryFilePath();

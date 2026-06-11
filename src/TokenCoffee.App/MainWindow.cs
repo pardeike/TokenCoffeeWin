@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 
 namespace TokenCoffee.App;
@@ -41,15 +42,44 @@ public sealed class MainWindow : Window
         }
     }
 
-    public void ShowNearTray()
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        var screen = Screens.Primary?.WorkingArea;
+        base.OnPointerPressed(e);
+        if (OperatingSystem.IsWindows()
+            && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
+            && !IsInteractiveSource(e.Source))
+        {
+            BeginMoveDrag(e);
+        }
+    }
+
+    public void ShowNearTray(PixelPoint? savedPosition = null)
+    {
+        var screen = savedPosition is { } requestedPosition
+            ? Screens.ScreenFromPoint(requestedPosition)?.WorkingArea ?? Screens.Primary?.WorkingArea
+            : Screens.Primary?.WorkingArea;
         if (screen is { } area)
         {
-            Position = PanelPlacement.NearBottomRight(area, new PixelSize(PanelWidth, PanelHeight));
+            var panelSize = new PixelSize(PanelWidth, PanelHeight);
+            Position = savedPosition is { } position
+                ? PanelPlacement.RestoreWithinWorkingArea(position, area, panelSize)
+                : PanelPlacement.NearBottomRight(area, panelSize);
         }
 
         Show();
         Activate();
+    }
+
+    private static bool IsInteractiveSource(object? source)
+    {
+        for (var current = source as Control; current is not null; current = current.Parent as Control)
+        {
+            if (current is Button or MenuItem)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -23,6 +23,7 @@ Useful feedback:
 - Whether the tray icon appears in the notification area or overflow menu.
 - Whether left click opens and closes the dashboard.
 - Whether the dashboard opens near the taskbar notification area and stays fully on-screen.
+- Whether dragging the dashboard, quitting, and reopening restores that dashboard position.
 - Whether right click opens the menu.
 - Whether the tray menu includes Open/Close, About, Export Forecast Diagnostics, Log in or Log out, Enable or Disable Demo Mode, and Quit.
 - Whether Enable Demo Mode switches to the bundled 72% demo dashboard and Disable Demo Mode returns to the previous live or sign-in state.

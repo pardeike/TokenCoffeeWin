@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
 using TokenCoffee.App.Power;
 using TokenCoffee.Core.Codex;
 using TokenCoffee.Core.Quota;
@@ -17,6 +18,8 @@ public sealed class App : Application
     private AboutWindow? aboutWindow;
     private TrayIcon? trayIcon;
     private AppModel? model;
+    private AppSettingsStore? appSettingsStore;
+    private AppWindowPosition? savedPanelPosition;
     private NativeMenuItem? openCloseMenuItem;
     private NativeMenuItem? authenticationMenuItem;
     private NativeMenuItem? demoModeMenuItem;
@@ -37,11 +40,14 @@ public sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            appSettingsStore = AppSettingsStore.Default();
+            var startupSettings = await appSettingsStore.LoadAsync();
+            savedPanelPosition = startupSettings.PanelPosition;
             model = new AppModel(
-                new CodexNativeClient(),
+                CreateCodexClient(AppRuntimeOptions.Current),
                 QuotaSampleStore.Default(),
                 PowerControllerFactory.Create(),
-                AppSettingsStore.Default(),
+                appSettingsStore,
                 AppRuntimeOptions.Current);
 
             var menuActions = new PanelMenuActions(
@@ -53,8 +59,12 @@ public sealed class App : Application
                 () => desktop.Shutdown());
             window = new MainWindow(model, menuActions);
             desktop.MainWindow = window;
-            desktop.Exit += (_, _) => model.Dispose();
-            model.PropertyChanged += (_, _) => UpdateTrayState();
+            desktop.Exit += (_, _) =>
+            {
+                SavePanelPosition();
+                model.Dispose();
+            };
+            model.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(UpdateTrayState);
             await model.StartAsync();
 
             if (AppRuntimeOptions.Current.ExportDiagnosticsPath is { } diagnosticsPath)
@@ -70,8 +80,7 @@ public sealed class App : Application
                 window.ShowInTaskbar = false;
                 if (AppRuntimeOptions.Current.OpenPanel)
                 {
-                    window.ShowNearTray();
-                    model.SetPanelVisible(true);
+                    ShowPanel();
                 }
             }
             else
@@ -82,6 +91,19 @@ public sealed class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static ICodexClient CreateCodexClient(AppRuntimeOptions options)
+    {
+#if DEBUG
+        if (options.MockCodexAuth)
+        {
+            return new MockCodexClient();
+        }
+#else
+        _ = options;
+#endif
+        return new CodexNativeClient();
     }
 
     private void CreateTray(IClassicDesktopStyleApplicationLifetime desktop, AppModel model)
@@ -168,9 +190,7 @@ public sealed class App : Application
         }
         else
         {
-            window.ShowNearTray();
-            model?.SetPanelVisible(true);
-            UpdateTrayState();
+            ShowPanel();
         }
     }
 
@@ -181,9 +201,44 @@ public sealed class App : Application
             return;
         }
 
+        SavePanelPosition();
         window.Hide();
         model?.SetPanelVisible(false);
         UpdateTrayState();
+    }
+
+    private void ShowPanel()
+    {
+        if (window is null)
+        {
+            return;
+        }
+
+        var position = savedPanelPosition is { } saved
+            ? new PixelPoint(saved.X, saved.Y)
+            : (PixelPoint?)null;
+        window.ShowNearTray(position);
+        model?.SetPanelVisible(true);
+        UpdateTrayState();
+    }
+
+    private void SavePanelPosition()
+    {
+        if (!OperatingSystem.IsWindows() || window is not { IsVisible: true } visibleWindow || appSettingsStore is null)
+        {
+            return;
+        }
+
+        var position = visibleWindow.Position;
+        savedPanelPosition = new AppWindowPosition(position.X, position.Y);
+        try
+        {
+            var settings = appSettingsStore.LoadAsync().GetAwaiter().GetResult();
+            appSettingsStore.SaveAsync(settings with { PanelPosition = savedPanelPosition }).GetAwaiter().GetResult();
+        }
+        catch
+        {
+        }
     }
 
     private void UpdateTrayState()

@@ -1,0 +1,49 @@
+Unable to find a valid E5 in provided path /System/Library/PrivateFrameworks/TextRecognition.framework/Resources/cr_tr_model_latincyrillic_v3_e5.mlmodelc.bundle/. Found bundles : { }. Expected : { H14G.N301.bundle H14G.bundle H14.bundle H14P.bundle H14S.bundle H14C.bundle H14D.bundle universal.bundle jit.bundle }. @ GetE5PathFromCompositeBundleUnable to find a valid E5 in provided path /System/Library/PrivateFrameworks/TextRecognition.framework/Resources/cr_td_model_v3_e5.mlmodelc.bundle/. Found bundles : { }. Expected : { H14G.N301.bundle H14G.bundle H14.bundle H14P.bundle H14S.bundle H14C.bundle H14D.bundle universal.bundle jit.bundle }. @ GetE5PathFromCompositeBundleUnable to find a valid E5 in provided path /System/Library/PrivateFrameworks/TextRecognition.framework/Resources/cr_orientation_model_v1_e5.mlmodelc.bundle/. Found bundles : { }. Expected : { H14G.N301.bundle H14G.bundle H14.bundle H14P.bundle H14S.bundle H14C.bundle H14D.bundle universal.bundle jit.bundle }. @ GetE5PathFromCompositeBundleimage: /Users/ap/Projects/TokenCoffeeWin/artifacts/evidence/macos-dev/signin-needs-signin.png
+size: 960x600 px
+layout: 120x38 chars
+
+  |++| |  |                                      Token Coffee
+  |+-|
+   --
+
+                                                                                                               -----
+               Off                Keep PC awake Keep screen on                                                ||    |
+                                                                                                              |+--  |
+                                                                                                               -----
+
+
+
+
+
+
+
+
+
+
+
+
+                                         Sign in to Codex
+
+                   Use your ChatGPT account to read Codex usage limits.
+
+
+                    |--               --|
+                    |   Sign in         |
+                    |                   |
+                     --               --
+
+
+
+
+
+
+
+
+
+ocr:
+- [x=392 y=9 w=176 h=37 confidence=1.00] "Token Coffee"
+- [x=120 y=88 w=46 h=38 confidence=1.00] "Off"
+- [x=274 y=90 w=414 h=36 confidence=1.00] "Keep PC awake Keep screen on"
+- [x=335 y=308 w=289 h=49 confidence=1.00] "Sign in to Codex"
+- [x=158 y=354 w=650 h=36 confidence=1.00] "Use your ChatGPT account to read Codex usage limits."
+- [x=198 y=416 w=94 h=38 confidence=1.00] "Sign in"

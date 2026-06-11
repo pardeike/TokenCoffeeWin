@@ -32,6 +32,9 @@
 - Hardened sign-in cancellation/restart behavior:
   - Late start failures after cancellation are treated as cancellation, not sign-in failure.
   - Late completion failures after cancellation no longer overwrite a restarted device-code flow.
+- Added a Debug-only mock Codex auth mode and local sign-in/cancel smoke capture:
+  - `scripts/capture-signin-smoke.sh` captures needs-sign-in, device-code, and cancelled states.
+  - The smoke path found and fixed a UI-thread marshal issue in tray state updates.
 - Ported the macOS app's TokenUsageForecast-style core projection to C#, including current-window filtering, burst-aware projection, cycle-run forecast segments, corridor points, and forecast diagnostics summary.
 - Updated `QuotaGraphControl` to render day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Added shared panel/tray menu actions:
@@ -45,6 +48,11 @@
 - Added local tray presentation tests for Open/Close title, authentication menu title/enabled state, demo menu title/enabled state, active/off icon choice, and power-mode tooltip text.
 - Added tests for authentication menu state and default diagnostics export paths.
 - Added local panel placement tests for bottom-right working-area placement, narrow/short working-area clamping, and negative-coordinate monitor areas.
+- Added Windows panel position persistence:
+  - Settings now store the last panel position.
+  - Restored positions are clamped to the current screen working area.
+  - Power-mode saves preserve the stored panel position.
+  - The borderless Windows panel can be dragged from non-button areas.
 - Added runtime demo mode toggle behavior:
   - Live quota/auth display state is snapshotted before enabling demo mode.
   - Bundled demo data is applied while demo mode is active.
@@ -82,17 +90,20 @@
   - `Keep screen on` maps to system and display requests.
 - Avoided creating a native Windows power request handle when applying initial `Off`.
 - Confirmed `scripts/test.sh` passes:
-  - 61 tests passed.
+  - 66 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`
+  - `artifacts/evidence/macos-dev/signin-needs-signin.png`
+  - `artifacts/evidence/macos-dev/signin-device-code.png`
+  - `artifacts/evidence/macos-dev/signin-cancelled.png`
 - Refreshed demo forecast diagnostics:
   - `artifacts/evidence/macos-dev/demo-diagnostics.json`
 - Confirmed `scripts/package-windows.sh` publishes a self-contained Windows package:
   - `dist/TokenCoffeeWin-win-x64.zip`
   - Current local package output: 112M zip, 301M publish directory.
 - Found RegionShot visible-window capture is not reliable for this Avalonia surface because it can include background pixels. ScreenCaptureKit frontmost-window capture works.
-- Found RegionShot AX pressing cannot currently click the in-panel Avalonia menu button because the exposed element tree only resolves the window chrome group at those coordinates. A useful RegionShot improvement would be a raw coordinate click fallback for visible UI that is not AX-addressable.
+- Found RegionShot selector pressing cannot currently click the in-panel Avalonia menu button because the exposed element tree only resolves the window chrome group at those coordinates. The newer raw `--press-at` fallback works for the sign-in smoke path.
 
 ## Next
 

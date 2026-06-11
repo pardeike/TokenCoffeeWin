@@ -65,6 +65,7 @@ required_pass_fields=(
   "Quit"
   "Light dashboard"
   "Dark dashboard"
+  "Panel position persists"
   "Real sign-in"
   "Token persistence after restart"
   "Logout clears token after restart"

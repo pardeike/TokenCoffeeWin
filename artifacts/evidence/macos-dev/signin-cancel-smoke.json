@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-06-11T09:51:15Z",
+  "command": "scripts/capture-signin-smoke.sh",
+  "mockCodexAuth": "Debug-only --mock-codex-auth",
+  "validatedStates": [
+    "needs-sign-in",
+    "device-code",
+    "cancelled-needs-sign-in"
+  ],
+  "artifacts": [
+    "signin-needs-signin.png",
+    "signin-device-code.png",
+    "signin-cancelled.png"
+  ]
+}

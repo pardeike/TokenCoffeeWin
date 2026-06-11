@@ -39,4 +39,12 @@ public sealed class AppRuntimeOptionsTests
 
         Assert.Equal("diag.json", options.ExportDiagnosticsPath);
     }
+
+    [Fact]
+    public void ParseAcceptsMockCodexAuthFlag()
+    {
+        var options = AppRuntimeOptions.Parse(["--mock-codex-auth"]);
+
+        Assert.True(options.MockCodexAuth);
+    }
 }

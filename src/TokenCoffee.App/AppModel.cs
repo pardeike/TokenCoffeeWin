@@ -261,7 +261,8 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
     {
         try
         {
-            await appSettingsStore.SaveAsync(new AppSettings(mode)).ConfigureAwait(false);
+            var settings = await appSettingsStore.LoadAsync().ConfigureAwait(false);
+            await appSettingsStore.SaveAsync(settings with { PreferredPowerMode = mode }).ConfigureAwait(false);
         }
         catch (Exception error)
         {

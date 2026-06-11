@@ -48,6 +48,21 @@ public sealed class AppModelSettingsTests
     }
 
     [Fact]
+    public async Task SetPowerModePreservesStoredPanelPosition()
+    {
+        var directory = TemporaryDirectory();
+        var settingsPath = Path.Combine(directory, "settings.json");
+        var panelPosition = new AppWindowPosition(320, 480);
+        await new AppSettingsStore(settingsPath).SaveAsync(new AppSettings(PowerSessionMode.Off, panelPosition));
+        using var model = MakeModel(new FakeCodexClient(), directory: directory);
+
+        model.SetPowerMode(PowerSessionMode.KeepAwakeDisplay);
+        var settings = await WaitForSettingsAsync(settingsPath, PowerSessionMode.KeepAwakeDisplay);
+
+        Assert.Equal(panelPosition, settings.PanelPosition);
+    }
+
+    [Fact]
     public async Task OpeningPanelRefreshesQuotaWhenNoRecentRefreshExists()
     {
         var fetchStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

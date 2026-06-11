@@ -18,6 +18,14 @@ public static class PanelPlacement
             ClampToVisibleOrigin(desiredY, workingArea.Y, workingArea.Bottom - panelSize.Height));
     }
 
+    public static PixelPoint RestoreWithinWorkingArea(
+        PixelPoint savedPosition,
+        PixelRect workingArea,
+        PixelSize panelSize) =>
+        new(
+            ClampToVisibleOrigin(savedPosition.X, workingArea.X, workingArea.Right - panelSize.Width),
+            ClampToVisibleOrigin(savedPosition.Y, workingArea.Y, workingArea.Bottom - panelSize.Height));
+
     private static int ClampToVisibleOrigin(int desired, int minimum, int maximum) =>
         maximum < minimum ? minimum : Math.Clamp(desired, minimum, maximum);
 }

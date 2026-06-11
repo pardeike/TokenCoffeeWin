@@ -44,4 +44,26 @@ public sealed class PanelPlacementTests
 
         Assert.Equal(new PixelPoint(-500, 728), position);
     }
+
+    [Fact]
+    public void RestoreWithinWorkingAreaPreservesVisibleSavedPosition()
+    {
+        var position = PanelPlacement.RestoreWithinWorkingArea(
+            new PixelPoint(300, 420),
+            new PixelRect(0, 0, 1920, 1040),
+            new PixelSize(MainWindow.PanelWidth, MainWindow.PanelHeight));
+
+        Assert.Equal(new PixelPoint(300, 420), position);
+    }
+
+    [Fact]
+    public void RestoreWithinWorkingAreaClampsStaleSavedPosition()
+    {
+        var position = PanelPlacement.RestoreWithinWorkingArea(
+            new PixelPoint(3000, -200),
+            new PixelRect(0, 0, 1920, 1040),
+            new PixelSize(MainWindow.PanelWidth, MainWindow.PanelHeight));
+
+        Assert.Equal(new PixelPoint(1440, 0), position);
+    }
 }

@@ -48,7 +48,8 @@ for text in \
   "unsigned test build" \
   "Windows SmartScreen" \
   "powercfg /requests" \
-  "notification area"
+  "notification area" \
+  "moved position"
 do
   if ! grep -Fq "$text" "$readme"; then
     echo "README-Windows.txt missing expected text: $text" >&2

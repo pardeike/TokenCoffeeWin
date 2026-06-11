@@ -26,6 +26,7 @@ Use the scripts instead of ad hoc commands when possible:
 scripts/run-demo.sh
 scripts/test.sh
 scripts/capture-local-demo.sh
+scripts/capture-signin-smoke.sh
 scripts/export-demo-diagnostics.sh
 scripts/package-windows.sh
 ```
@@ -35,6 +36,8 @@ For UI work, run `scripts/capture-local-demo.sh` and inspect both:
 ```text
 artifacts/evidence/macos-dev/demo-dashboard.png
 artifacts/evidence/macos-dev/demo-dashboard-dark.png
+artifacts/evidence/macos-dev/signin-device-code.png
+artifacts/evidence/macos-dev/signin-cancelled.png
 artifacts/evidence/macos-dev/demo-diagnostics.json
 ```
 

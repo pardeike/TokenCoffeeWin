@@ -4,7 +4,11 @@ using TokenCoffee.Core.Power;
 
 namespace TokenCoffee.Core.Settings;
 
-public sealed record AppSettings(PowerSessionMode PreferredPowerMode)
+public sealed record AppWindowPosition(int X, int Y);
+
+public sealed record AppSettings(
+    PowerSessionMode PreferredPowerMode,
+    AppWindowPosition? PanelPosition = null)
 {
     public static AppSettings Default { get; } = new(PowerSessionMode.Off);
 }

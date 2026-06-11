@@ -15,13 +15,17 @@ scripts/test.sh
 
 ```sh
 scripts/capture-local-demo.sh
+scripts/capture-signin-smoke.sh
 ```
 
-- Inspect both screenshots:
+- Inspect local screenshots:
 
 ```text
 artifacts/evidence/macos-dev/demo-dashboard.png
 artifacts/evidence/macos-dev/demo-dashboard-dark.png
+artifacts/evidence/macos-dev/signin-needs-signin.png
+artifacts/evidence/macos-dev/signin-device-code.png
+artifacts/evidence/macos-dev/signin-cancelled.png
 ```
 
 ## Package
@@ -49,6 +53,7 @@ Required evidence:
 - Tray icon screenshot.
 - Tray menu screenshot.
 - Dashboard placement result showing it opens fully on-screen near the taskbar notification area.
+- Dashboard position restart test showing a moved panel position is restored and still on-screen.
 - Tray menu action result for Open/Close, About, Export Forecast Diagnostics, Log in/Log out, Enable/Disable Demo Mode, and Quit.
 - Dashboard screenshot in light mode.
 - Dashboard screenshot in dark mode.

@@ -48,6 +48,7 @@ Enable/Disable Demo Mode: pass
 Quit: pass
 Light dashboard: pass
 Dark dashboard: pass
+Panel position persists: pass
 Real sign-in: pass
 Token persistence after restart: pass
 Logout clears token after restart: pass

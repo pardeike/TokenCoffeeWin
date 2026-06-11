@@ -29,6 +29,7 @@ Implemented:
 - Shared panel/tray menu action set with Open/Close, Log in/Log out state, About, diagnostics export, Enable/Disable Demo Mode, and Quit.
 - Local tray presentation tests for Open/Close title, Log in/Log out enabled state, demo-mode enabled state, active/off icon choice, and tooltip text for each power mode.
 - Local panel placement helper that positions the dashboard near the bottom-right working area and clamps it on-screen for narrow, short, and negative-coordinate monitor cases.
+- Windows panel position persistence with stale-coordinate clamping, plus a drag gesture for the borderless panel.
 - Basic Codex native auth and usage client.
 - DPAPI-backed token store on Windows and JSON dev token store on non-Windows.
 - Local tests for JSON dev token persistence, token deletion, and Codex logout clearing stored tokens.
@@ -58,6 +59,7 @@ Not complete yet:
 - Real Codex sign-in and usage fetch proven against the live service on real Windows.
 - Power behavior proven with `powercfg /requests`.
 - Real Windows evidence for settings persistence and panel-open refresh behavior.
+- Real Windows evidence for dragging the dashboard and restoring its position across app restarts.
 - Live login cancellation/restart behavior proven against the real Codex service.
 - Tray menu actions proven on real Windows.
 - Windows screenshots for display scaling, light/dark mode, tray placement, panel placement, and real usage.
@@ -91,6 +93,9 @@ Expected local screenshot outputs:
 ```text
 artifacts/evidence/macos-dev/demo-dashboard.png
 artifacts/evidence/macos-dev/demo-dashboard-dark.png
+artifacts/evidence/macos-dev/signin-needs-signin.png
+artifacts/evidence/macos-dev/signin-device-code.png
+artifacts/evidence/macos-dev/signin-cancelled.png
 artifacts/evidence/macos-dev/demo-diagnostics.json
 ```
 
@@ -143,7 +148,7 @@ Acceptance:
 - `scripts/test.sh` passes.
 - Local demo still screenshots correctly.
 - Model tests cover login start cancellation, cancellation after the device code is shown, restartable abandoned-login start failure, late canceled start/completion failures, successful login completion refresh, and refresh not interrupting active device-code login.
-- Manual run can start, refresh, enter sign-in, cancel sign-in, and return to needs-sign-in state.
+- `scripts/capture-signin-smoke.sh` can start the local harness with a Debug-only mock Codex client, enter device-code sign-in, cancel sign-in, and return to needs-sign-in state.
 
 ### 2. Forecasting Parity
 
@@ -184,6 +189,7 @@ Acceptance:
   - Left click toggles the dashboard.
   - Right click opens a menu.
   - Window positions near the taskbar tray area and remains on screen with display scaling.
+  - Dragged window position is saved and restored across app restarts.
   - Active/off tray icon updates when power mode changes.
 - Keep menu actions aligned across the tray menu and in-panel menu:
   - Open/Close.
@@ -197,7 +203,9 @@ Acceptance:
 
 - Local tray presentation tests cover menu labels/enabled state, active/off icon choice, and power-mode tooltip text.
 - Local placement tests cover the bottom-right working-area calculation and on-screen clamping.
+- Local settings/placement tests cover stored panel position round-trip, preservation across power-mode saves, and stale-position clamping.
 - Friend screenshots confirm tray icon, tray menu, panel placement, and dark-mode panel.
+- Friend tester confirms a moved panel position survives quit and relaunch.
 - Friend tester confirms Open/Close, About, Export Forecast Diagnostics, Log in/Log out, and Quit actions behave as expected.
 - No obvious duplicate windows or orphaned tray icons after quit.
 
@@ -260,6 +268,17 @@ Windows v1 is done when:
 - The signing decision is recorded as intentionally unsigned for the current v1/friend-test zip.
 - Known limitations are documented in README and friend-testing notes.
 - iCloud/CloudKit remains explicitly out of scope.
+
+## Friend-Test Ready Criteria
+
+The current local work cycle can be considered ready to hand to friends when:
+
+- `scripts/test.sh` passes.
+- `scripts/capture-local-demo.sh` produces current light and dark dashboard evidence.
+- `scripts/capture-signin-smoke.sh` produces current needs-sign-in, device-code, and cancelled sign-in evidence.
+- `scripts/export-demo-diagnostics.sh` produces current forecast diagnostics.
+- `scripts/package-windows.sh` produces a verified unsigned `win-x64` zip.
+- `README.md`, `FRIEND_TESTING.md`, `RELEASE_CHECKLIST.md`, `EVIDENCE.md`, and packaged `README-Windows.txt` describe the handoff and evidence packet flow.
 
 ## Out Of Scope For Windows V1
 

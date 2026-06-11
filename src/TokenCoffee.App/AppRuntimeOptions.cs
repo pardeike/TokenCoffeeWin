@@ -12,7 +12,8 @@ public sealed record AppRuntimeOptions(
     bool OpenPanel,
     bool EvidenceMode,
     AppThemeMode ThemeMode,
-    string? ExportDiagnosticsPath)
+    string? ExportDiagnosticsPath,
+    bool MockCodexAuth = false)
 {
     public static AppRuntimeOptions Current { get; set; } = new(false, false, false, AppThemeMode.System, null);
 
@@ -26,7 +27,8 @@ public sealed record AppRuntimeOptions(
             Has(args, "--open-panel"),
             Has(args, "--evidence"),
             ParseThemeMode(args),
-            ParseValue(args, "--export-diagnostics"));
+            ParseValue(args, "--export-diagnostics"),
+            Has(args, "--mock-codex-auth"));
     }
 
     private static AppThemeMode ParseThemeMode(IReadOnlyList<string> args)
