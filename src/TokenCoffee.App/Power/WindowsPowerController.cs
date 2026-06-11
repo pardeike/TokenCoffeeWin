@@ -12,9 +12,23 @@ public sealed class WindowsPowerController : IPowerController
 
     public void Apply(PowerSessionMode mode)
     {
+        var target = WindowsPowerRequestState.From(mode);
+        if (!target.RequiresHandle && handle == IntPtr.Zero)
+        {
+            return;
+        }
+
         EnsureHandle();
-        SetRequest(PowerRequestType.PowerRequestSystemRequired, mode != PowerSessionMode.Off);
-        SetRequest(PowerRequestType.PowerRequestDisplayRequired, mode == PowerSessionMode.KeepAwakeDisplay);
+        if (target.SystemRequired)
+        {
+            SetRequest(PowerRequestType.PowerRequestSystemRequired, true);
+        }
+
+        SetRequest(PowerRequestType.PowerRequestDisplayRequired, target.DisplayRequired);
+        if (!target.SystemRequired)
+        {
+            SetRequest(PowerRequestType.PowerRequestSystemRequired, false);
+        }
     }
 
     public void Dispose()

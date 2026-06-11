@@ -24,7 +24,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - The tray and in-panel menus share actions for Open/Close, About, Log in/Log out, Export Forecast Diagnostics, Enable/Disable Demo Mode, and Quit.
 - Tray menu labels, enabled states, active/off icon choice, and power-mode tooltip text have local presentation tests.
 - The tray panel placement math is locally tested to clamp the dashboard inside the screen working area.
-- Windows power requests are isolated behind a Windows-only controller.
+- Windows power requests are isolated behind a Windows-only controller, with local tests for Off/System/Display request mapping.
 - Preferred power mode is persisted locally.
 - AppModel tests cover preferred power mode load/save and panel-open quota refresh throttling.
 - Demo forecast diagnostics can be exported from the command line.

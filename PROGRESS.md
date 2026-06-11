@@ -63,8 +63,13 @@
   - `SetPowerMode` persists the preferred power mode.
   - Opening the panel refreshes quota when no recent refresh exists.
   - Opening the panel does not refresh quota immediately after a recent refresh.
+- Added local Windows power request-state tests:
+  - `Off` maps to no system or display request and does not need a native request handle.
+  - `Keep PC awake` maps to a system request only.
+  - `Keep screen on` maps to system and display requests.
+- Avoided creating a native Windows power request handle when applying initial `Off`.
 - Confirmed `scripts/test.sh` passes:
-  - 56 tests passed.
+  - 59 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`

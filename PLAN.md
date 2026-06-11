@@ -33,6 +33,7 @@ Implemented:
 - Local tests for JSON dev token persistence, token deletion, and Codex logout clearing stored tokens.
 - Local JSONL quota sample store.
 - Basic Windows power request controller.
+- Local Windows power request-state tests for Off, Keep PC awake, and Keep screen on system/display request mapping.
 - Preferred power mode settings store.
 - Local AppModel tests for preferred power mode load/save, power-controller application, and panel-open quota refresh throttling.
 - Mockable Codex client boundary for model tests.
@@ -201,10 +202,15 @@ Acceptance:
 
 - Validate the current `PowerCreateRequest`/`PowerSetRequest` implementation on real Windows.
 - Confirm Off clears system/display requests.
+- Keep local tests for the expected system/display request mapping:
+  - Off: no system or display request.
+  - Keep PC awake: system request only.
+  - Keep screen on: system and display requests.
 - Decide whether any Windows lid-close behavior is worth documenting. Do not promise macOS-style closed-lid behavior unless it is actually proven.
 
 Acceptance:
 
+- Local request-state tests prove the intended mode-to-request mapping.
 - Friend `powercfg /requests` output shows Token Coffee while Keep PC awake is active.
 - `powercfg /requests` no longer shows Token Coffee after Off or Quit.
 - The README clearly documents Windows power behavior and limitations.
