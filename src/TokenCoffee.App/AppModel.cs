@@ -468,6 +468,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         {
             await quotaClient.CompleteDeviceCodeLoginAsync(login.LoginId, login.UserCode, cancellationToken)
                 .ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
             await OnUiAsync(() =>
             {
                 if (IsDemoMode)

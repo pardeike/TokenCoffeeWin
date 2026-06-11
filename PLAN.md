@@ -34,7 +34,7 @@ Implemented:
 - Preferred power mode settings store.
 - Local AppModel tests for preferred power mode load/save, power-controller application, and panel-open quota refresh throttling.
 - Mockable Codex client boundary for model tests.
-- Tested sign-in lifecycle transitions for cancellation, abandoned-login start retry, and refresh while device-code login is active.
+- Tested sign-in lifecycle transitions for start cancellation, cancellation after the device code is shown, abandoned-login start retry, successful completion refresh, and refresh while device-code login is active.
 - Runtime demo mode toggle that snapshots live state, applies bundled demo data, and restores live state or starts live runtime when disabled.
 - Clearer local model handling for expired sign-in and empty usage-refresh error messages.
 - Local Codex client tests for stale-token refresh, unauthorized usage retry with refreshed tokens, rejected refresh-token cleanup, and `/backend-api` usage URL preservation.
@@ -136,7 +136,7 @@ Acceptance:
 
 - `scripts/test.sh` passes.
 - Local demo still screenshots correctly.
-- Model tests cover login start cancellation, restartable abandoned-login start failure, and refresh not interrupting active device-code login.
+- Model tests cover login start cancellation, cancellation after the device code is shown, restartable abandoned-login start failure, successful login completion refresh, and refresh not interrupting active device-code login.
 - Manual run can start, refresh, enter sign-in, cancel sign-in, and return to needs-sign-in state.
 
 ### 2. Forecasting Parity

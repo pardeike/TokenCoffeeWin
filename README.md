@@ -13,7 +13,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - Demo/evidence mode renders a deterministic quota dashboard.
 - The dashboard follows Avalonia's effective theme, so Windows can use the OS light/dark app mode. `--theme light|dark|system` can force a theme for local evidence.
 - Real Codex device-code sign-in and usage fetch code is present.
-- Sign-in lifecycle handling for cancellation and abandoned-login retry has local model tests.
+- Sign-in lifecycle handling for cancellation, completion refresh, and abandoned-login retry has local model tests.
 - Expired sign-in and empty usage-refresh errors have local model tests and user-facing fallback text.
 - Codex device-code request, pending poll, token exchange, and auth-token storage have local fake-service client tests.
 - Codex token refresh, unauthorized retry, and rejected refresh-token cleanup have local client tests.

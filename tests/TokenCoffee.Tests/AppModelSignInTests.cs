@@ -127,6 +127,88 @@ public sealed class AppModelSignInTests
     }
 
     [Fact]
+    public async Task CancelAfterLoginCodeIsShownReturnsToNeedsSignInAndStopsCompletion()
+    {
+        var login = Login();
+        var completeStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var completeRelease = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var fetchCalls = 0;
+        var client = new FakeCodexClient
+        {
+            BeginAsync = _ => Task.FromResult(login),
+            CompleteAsync = async (deviceAuthId, userCode, cancellationToken) =>
+            {
+                Assert.Equal("login-123", deviceAuthId);
+                Assert.Equal("ABCD-1234", userCode);
+                completeStarted.SetResult();
+                await completeRelease.Task;
+                Assert.True(cancellationToken.IsCancellationRequested);
+                return Tokens();
+            },
+            FetchAsync = _ =>
+            {
+                fetchCalls++;
+                return Task.FromResult(FetchResult());
+            }
+        };
+        using var model = MakeModel(client);
+
+        await model.BeginCodexSignInAsync();
+        await completeStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
+        Assert.Equal(CodexSignInStatus.SigningIn, model.SignInStatus);
+        Assert.Equal(login, model.ActiveLogin);
+
+        model.CancelCodexSignIn();
+        completeRelease.SetResult();
+        await Task.Delay(100);
+
+        Assert.Equal(CodexSignInStatus.NeedsSignIn, model.SignInStatus);
+        Assert.Null(model.ActiveLogin);
+        Assert.False(model.IsCodexSignedIn);
+        Assert.Equal(0, fetchCalls);
+        Assert.Null(model.LastQuotaErrorDate);
+        Assert.Null(model.LastQuotaErrorMessage);
+    }
+
+    [Fact]
+    public async Task CompletedLoginRefreshesQuotaAndMarksSignedIn()
+    {
+        var login = Login();
+        var completeCalls = 0;
+        var fetchCalls = 0;
+        var client = new FakeCodexClient
+        {
+            BeginAsync = _ => Task.FromResult(login),
+            CompleteAsync = (deviceAuthId, userCode, _) =>
+            {
+                completeCalls++;
+                Assert.Equal("login-123", deviceAuthId);
+                Assert.Equal("ABCD-1234", userCode);
+                return Task.FromResult(Tokens());
+            },
+            FetchAsync = _ =>
+            {
+                fetchCalls++;
+                return Task.FromResult(FetchResult());
+            }
+        };
+        using var model = MakeModel(client);
+
+        await model.BeginCodexSignInAsync();
+        await WaitForAsync(() => model.SignInStatus == CodexSignInStatus.SignedIn);
+
+        Assert.Equal(1, completeCalls);
+        Assert.Equal(1, fetchCalls);
+        Assert.True(model.IsCodexSignedIn);
+        Assert.Null(model.ActiveLogin);
+        Assert.Equal(12, model.QuotaSnapshot?.Secondary?.UsedPercent);
+        Assert.Null(model.LastQuotaErrorDate);
+        Assert.Null(model.LastQuotaErrorMessage);
+        Assert.Equal("Log out", model.AuthenticationMenuTitle);
+    }
+
+    [Fact]
     public async Task RefreshUnauthorizedReturnsToNeedsSignInWithFriendlyMessage()
     {
         var fetchCalls = 0;
@@ -263,6 +345,19 @@ public sealed class AppModelSignInTests
             new AppSettingsStore(Path.Combine(directory, "settings.json")),
             options ?? new AppRuntimeOptions(false, false, false, AppThemeMode.System, null),
             new ImmediateUiDispatcher());
+    }
+
+    private static async Task WaitForAsync(Func<bool> condition)
+    {
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            if (condition())
+            {
+                return;
+            }
+
+            await Task.Delay(25);
+        }
     }
 
     private static CodexDeviceCodeLogin Login() =>

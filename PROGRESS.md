@@ -18,7 +18,7 @@
   - `artifacts/evidence/macos-dev/demo-diagnostics.json`
 - Added package verification to `scripts/package-windows.sh`.
 - Added a mockable Codex client boundary and test dispatcher so model behavior can be tested without Windows or an Avalonia UI loop.
-- Added model tests for Codex sign-in cancellation, abandoned-login start retry, friendly abandoned-login error text, and refresh while device-code login is active.
+- Added model tests for Codex sign-in cancellation, abandoned-login start retry, friendly abandoned-login error text, successful completion refresh, and refresh while device-code login is active.
 - Ported the macOS app's TokenUsageForecast-style core projection to C#, including current-window filtering, burst-aware projection, cycle-run forecast segments, corridor points, and forecast diagnostics summary.
 - Updated `QuotaGraphControl` to render day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Added shared panel/tray menu actions:
@@ -48,6 +48,10 @@
   - Legacy `usercode` responses are accepted.
   - Pending device-token polling continues through to authorization-code exchange.
   - Token exchange saves returned auth tokens in the configured token store.
+- Hardened the model's device-code completion cancellation boundary:
+  - Cancelling after the device code is shown keeps the model in `NeedsSignIn`.
+  - A late completion return after cancellation no longer starts quota refresh.
+  - Successful completion still refreshes quota and marks the account signed in.
 - Added local auth token store tests:
   - JSON dev tokens round-trip across store instances.
   - JSON dev token deletion removes the file.
@@ -58,7 +62,7 @@
   - Opening the panel refreshes quota when no recent refresh exists.
   - Opening the panel does not refresh quota immediately after a recent refresh.
 - Confirmed `scripts/test.sh` passes:
-  - 45 tests passed.
+  - 47 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`
