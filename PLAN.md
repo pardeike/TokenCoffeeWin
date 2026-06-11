@@ -32,6 +32,7 @@ Implemented:
 - Local JSONL quota sample store.
 - Basic Windows power request controller.
 - Preferred power mode settings store.
+- Local AppModel tests for preferred power mode load/save, power-controller application, and panel-open quota refresh throttling.
 - Mockable Codex client boundary for model tests.
 - Tested sign-in lifecycle transitions for cancellation, abandoned-login start retry, and refresh while device-code login is active.
 - Runtime demo mode toggle that snapshots live state, applies bundled demo data, and restores live state or starts live runtime when disabled.

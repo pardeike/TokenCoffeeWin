@@ -23,6 +23,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - The tray and in-panel menus share actions for Open/Close, About, Log in/Log out, Export Forecast Diagnostics, Enable/Disable Demo Mode, and Quit.
 - Windows power requests are isolated behind a Windows-only controller.
 - Preferred power mode is persisted locally.
+- AppModel tests cover preferred power mode load/save and panel-open quota refresh throttling.
 - Demo forecast diagnostics can be exported from the command line.
 - iCloud/CloudKit sync is intentionally absent; Windows v1 is local-only.
 

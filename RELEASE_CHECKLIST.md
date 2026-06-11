@@ -54,6 +54,8 @@ Required evidence:
 - Real sign-in screenshot if the tester is comfortable testing it.
 - Restart test showing token persistence after real sign-in.
 - Logout and restart test showing the token store was cleared.
+- Preferred power mode restart test.
+- Panel-open refresh result after stale quota data.
 - `powercfg /requests` while Keep PC awake is active.
 - `powercfg /requests` after switching back to Off.
 - Restart test result showing whether sign-in persisted.

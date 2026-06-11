@@ -16,6 +16,7 @@ Useful feedback:
 - Whether Export Forecast Diagnostics creates a JSON file under `%LocalAppData%\TokenCoffee\Diagnostics`.
 - Whether the tray icon/tooltip changes when switching between `Off`, `Keep PC awake`, and `Keep screen on`.
 - Whether the preferred power mode survives app restart.
+- Whether opening the dashboard after it has been closed for a while refreshes stale quota data.
 - Screenshot of the dashboard in demo mode.
 - Screenshot of the dashboard with Windows app mode set to Dark.
 - Screenshot of the tray menu.

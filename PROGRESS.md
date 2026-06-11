@@ -47,8 +47,13 @@
   - JSON dev tokens round-trip across store instances.
   - JSON dev token deletion removes the file.
   - `CodexNativeClient.LogoutAsync` clears stored tokens.
+- Added local AppModel tests for settings and panel refresh behavior:
+  - Startup loads the preferred power mode and applies it through the power controller.
+  - `SetPowerMode` persists the preferred power mode.
+  - Opening the panel refreshes quota when no recent refresh exists.
+  - Opening the panel does not refresh quota immediately after a recent refresh.
 - Confirmed `scripts/test.sh` passes:
-  - 38 tests passed.
+  - 42 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`
@@ -56,7 +61,7 @@
   - `artifacts/evidence/macos-dev/demo-diagnostics.json`
 - Confirmed `scripts/package-windows.sh` publishes a self-contained Windows package:
   - `dist/TokenCoffeeWin-win-x64.zip`
-  - Current local package output: 112M zip, 301M publish directory.
+  - Current local package output: 113M zip, 301M publish directory.
 - Found RegionShot visible-window capture is not reliable for this Avalonia surface because it can include background pixels. ScreenCaptureKit frontmost-window capture works.
 - Found RegionShot AX pressing cannot currently click the in-panel Avalonia menu button because the exposed element tree only resolves the window chrome group at those coordinates. A useful RegionShot improvement would be a raw coordinate click fallback for visible UI that is not AX-addressable.
 
