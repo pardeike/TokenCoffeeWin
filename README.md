@@ -106,3 +106,9 @@ dist/TokenCoffeeWin-win-x64.zip
 The zip includes `README-Windows.txt` with run instructions and the short friend-test checklist. Package verification checks required runtime files, the packaged README, and an exact match between the publish directory and zip entries. Friends can test that zip on real Windows machines. See [FRIEND_TESTING.md](FRIEND_TESTING.md).
 
 Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before treating a zip as release-ready. Accepted proof is tracked in [EVIDENCE.md](EVIDENCE.md).
+
+Windows friend evidence packets should follow [artifacts/evidence/windows-friend/README.md](artifacts/evidence/windows-friend/README.md) and can be checked with:
+
+```sh
+scripts/verify-windows-evidence.sh artifacts/evidence/windows-friend/YYYY-MM-DD-description
+```

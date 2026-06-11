@@ -49,6 +49,7 @@ Implemented:
 - About window.
 - Release checklist and evidence index.
 - Package verification script that requires runtime files, `README-Windows.txt`, and an exact zip-to-publish file listing.
+- Windows friend evidence packet template and verifier.
 
 Not complete yet:
 
@@ -128,6 +129,7 @@ Acceptance:
 - `RELEASE_CHECKLIST.md` can be followed without repo-specific guesswork.
 - `EVIDENCE.md` points to the current local evidence and any accepted Windows evidence.
 - `scripts/package-windows.sh` recreates the zip from scratch and fails if the zip misses required runtime files, misses `README-Windows.txt`, or contains entries that do not match the publish directory.
+- `scripts/verify-windows-evidence.sh` rejects incomplete Windows tester packets before they are accepted as release evidence.
 
 ### 1. Core Model Parity
 

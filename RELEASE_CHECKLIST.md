@@ -62,6 +62,12 @@ Required evidence:
 - Restart test result showing whether sign-in persisted.
 - Quit test result showing no orphaned tray icon.
 
+Verify the packet before accepting it:
+
+```sh
+scripts/verify-windows-evidence.sh artifacts/evidence/windows-friend/YYYY-MM-DD-description
+```
+
 ## Release Decision
 
 - Current v1/friend-test zip decision: intentionally unsigned.

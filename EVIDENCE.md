@@ -49,7 +49,11 @@ Store future packets under:
 artifacts/evidence/windows-friend/YYYY-MM-DD-description/
 ```
 
-Each accepted packet should include the Windows version, display scaling, screenshots, power request output, and sign-in persistence result.
+Each accepted packet should include the Windows version, display scaling, screenshots, power request output, and sign-in persistence result. Use `artifacts/evidence/windows-friend/README.md` for the packet format and verify it with:
+
+```sh
+scripts/verify-windows-evidence.sh artifacts/evidence/windows-friend/YYYY-MM-DD-description
+```
 
 ## Current Limits
 

@@ -2,6 +2,18 @@
 
 Ask testers to extract `TokenCoffeeWin-win-x64.zip`, read `README-Windows.txt`, and run `TokenCoffee.App.exe`.
 
+For evidence that can satisfy the Windows v1 release gate, store the packet under:
+
+```text
+artifacts/evidence/windows-friend/YYYY-MM-DD-description/
+```
+
+Use the packet format in `artifacts/evidence/windows-friend/README.md` and verify it with:
+
+```sh
+scripts/verify-windows-evidence.sh artifacts/evidence/windows-friend/YYYY-MM-DD-description
+```
+
 Useful feedback:
 
 - Windows version.

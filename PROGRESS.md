@@ -24,6 +24,9 @@
 - Hardened Windows package creation and verification:
   - The old zip is removed before creating a new package.
   - Verification now compares the zip file list exactly against the publish directory to catch stale, missing, or extra entries.
+- Added a Windows friend evidence packet template and verifier:
+  - Required packet files include tray, menu, light/dark dashboard, placement, and `powercfg` evidence.
+  - The verifier requires release-gate behavior fields to be marked `pass`.
 - Added a mockable Codex client boundary and test dispatcher so model behavior can be tested without Windows or an Avalonia UI loop.
 - Added model tests for Codex sign-in cancellation, abandoned-login start retry, friendly abandoned-login error text, successful completion refresh, and refresh while device-code login is active.
 - Hardened sign-in cancellation/restart behavior:
