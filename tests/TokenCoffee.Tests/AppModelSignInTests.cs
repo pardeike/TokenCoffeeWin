@@ -126,7 +126,72 @@ public sealed class AppModelSignInTests
         Assert.False(model.IsRefreshingQuota);
     }
 
-    private static AppModel MakeModel(FakeCodexClient client)
+    [Fact]
+    public async Task AuthenticationMenuStateTracksSignedInAndLogout()
+    {
+        var logoutCalled = false;
+        var client = new FakeCodexClient
+        {
+            FetchAsync = _ => Task.FromResult(FetchResult()),
+            LogoutAsync = _ =>
+            {
+                logoutCalled = true;
+                return Task.CompletedTask;
+            }
+        };
+        using var model = MakeModel(client);
+
+        await model.RefreshQuotaAsync();
+
+        Assert.True(model.IsCodexSignedIn);
+        Assert.False(model.IsLoginFlowActive);
+        Assert.Equal("Log out", model.AuthenticationMenuTitle);
+        Assert.True(model.CanPerformAuthenticationMenuAction);
+
+        await model.PerformAuthenticationMenuActionAsync();
+
+        Assert.True(logoutCalled);
+        Assert.False(model.IsCodexSignedIn);
+        Assert.Equal(CodexSignInStatus.NeedsSignIn, model.SignInStatus);
+        Assert.Equal("Log in", model.AuthenticationMenuTitle);
+    }
+
+    [Fact]
+    public async Task AuthenticationMenuActionIsDisabledDuringLoginFlow()
+    {
+        var login = Login();
+        var completeStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new FakeCodexClient
+        {
+            BeginAsync = _ => Task.FromResult(login),
+            CompleteAsync = async (_, _, cancellationToken) =>
+            {
+                completeStarted.SetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                return Tokens();
+            }
+        };
+        using var model = MakeModel(client);
+
+        await model.BeginCodexSignInAsync();
+        await completeStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
+        Assert.True(model.IsLoginFlowActive);
+        Assert.Equal("Log in", model.AuthenticationMenuTitle);
+        Assert.False(model.CanPerformAuthenticationMenuAction);
+    }
+
+    [Fact]
+    public void AuthenticationMenuActionIsDisabledInDemoMode()
+    {
+        using var model = MakeModel(new FakeCodexClient(), new AppRuntimeOptions(true, false, false, AppThemeMode.System, null));
+
+        Assert.True(model.IsDemoMode);
+        Assert.Equal("Log in", model.AuthenticationMenuTitle);
+        Assert.False(model.CanPerformAuthenticationMenuAction);
+    }
+
+    private static AppModel MakeModel(FakeCodexClient client, AppRuntimeOptions? options = null)
     {
         var directory = Path.Combine(Path.GetTempPath(), "TokenCoffeeWinTests", Guid.NewGuid().ToString("N"));
         return new AppModel(
@@ -134,7 +199,7 @@ public sealed class AppModelSignInTests
             new QuotaSampleStore(Path.Combine(directory, "quota-samples.jsonl")),
             new FakePowerController(),
             new AppSettingsStore(Path.Combine(directory, "settings.json")),
-            new AppRuntimeOptions(false, false, false, AppThemeMode.System, null),
+            options ?? new AppRuntimeOptions(false, false, false, AppThemeMode.System, null),
             new ImmediateUiDispatcher());
     }
 
@@ -143,6 +208,23 @@ public sealed class AppModelSignInTests
 
     private static CodexAuthTokens Tokens() =>
         new("id-token", "access-token", "refresh-token", DateTimeOffset.Now);
+
+    private static CodexRateLimitFetchResult FetchResult()
+    {
+        var now = DateTimeOffset.Now;
+        var reset = now.AddDays(3);
+        var snapshot = new RateLimitSnapshot(
+            "codex",
+            "Codex",
+            new RateLimitWindow(5, 300, now.AddHours(1).ToUnixTimeSeconds()),
+            new RateLimitWindow(12, 10_080, reset.ToUnixTimeSeconds()),
+            null,
+            "pro",
+            null);
+        return new CodexRateLimitFetchResult(
+            new CodexRateLimitsResponse(snapshot),
+            new CodexAccountSnapshot("chatgpt", "andreas@example.test", "pro"));
+    }
 
     private sealed class ImmediateUiDispatcher : IUiDispatcher
     {

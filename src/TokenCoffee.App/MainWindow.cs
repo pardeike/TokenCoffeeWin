@@ -6,7 +6,7 @@ namespace TokenCoffee.App;
 
 public sealed class MainWindow : Window
 {
-    public MainWindow(AppModel model)
+    public MainWindow(AppModel model, PanelMenuActions? menuActions = null)
     {
         Width = 480;
         Height = 272;
@@ -21,11 +21,12 @@ public sealed class MainWindow : Window
             : Avalonia.Controls.WindowDecorations.Full;
         Background = AppTheme.For(ActualThemeVariant).PanelBrush;
         Title = "Token Coffee";
-        Content = new DashboardView(model, () =>
+        var actions = menuActions ?? PanelMenuActions.CloseOnly(() =>
         {
             Hide();
             model.SetPanelVisible(false);
         });
+        Content = new DashboardView(model, actions);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

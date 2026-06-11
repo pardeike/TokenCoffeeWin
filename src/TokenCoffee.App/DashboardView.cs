@@ -12,14 +12,14 @@ namespace TokenCoffee.App;
 public sealed class DashboardView : Border, IDisposable
 {
     private readonly AppModel model;
-    private readonly Action closeWindow;
+    private readonly PanelMenuActions menuActions;
     private readonly StackPanel content = new() { Spacing = 10 };
     private AppPalette Palette => AppTheme.For(ActualThemeVariant);
 
-    public DashboardView(AppModel model, Action closeWindow)
+    public DashboardView(AppModel model, PanelMenuActions menuActions)
     {
         this.model = model;
-        this.closeWindow = closeWindow;
+        this.menuActions = menuActions;
 
         Width = 480;
         Height = 272;
@@ -92,10 +92,43 @@ public sealed class DashboardView : Border, IDisposable
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center
         };
-        menuButton.Click += (_, _) => closeWindow();
+        var flyout = PanelMenuFlyout();
+        menuButton.Flyout = flyout;
+        menuButton.Click += (_, _) => flyout.ShowAt(menuButton);
         Grid.SetColumn(menuButton, 2);
         grid.Children.Add(menuButton);
         return grid;
+    }
+
+    private MenuFlyout PanelMenuFlyout()
+    {
+        var flyout = new MenuFlyout();
+        flyout.Items.Add(MenuItem("About", menuActions.ShowAbout));
+        flyout.Items.Add(new Separator());
+        flyout.Items.Add(MenuItem(
+            model.AuthenticationMenuTitle,
+            menuActions.PerformAuthentication,
+            model.CanPerformAuthenticationMenuAction));
+        flyout.Items.Add(MenuItem("Close Window", menuActions.ClosePanel));
+        flyout.Items.Add(MenuItem("Export Forecast Diagnostics", menuActions.ExportForecastDiagnostics));
+        if (model.IsDemoMode)
+        {
+            flyout.Items.Add(MenuItem("Demo mode", () => { }, enabled: false));
+        }
+
+        flyout.Items.Add(new Separator());
+        flyout.Items.Add(MenuItem("Quit Token Coffee", menuActions.Quit));
+        return flyout;
+    }
+
+    private static MenuItem MenuItem(string header, Action action, bool enabled = true)
+    {
+        return new MenuItem
+        {
+            Header = header,
+            IsEnabled = enabled,
+            Command = new RelayCommand(action)
+        };
     }
 
     private Control SegmentedPowerPicker()

@@ -130,7 +130,18 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
     public CodexSignInStatus SignInStatus
     {
         get => signInStatus;
-        private set => SetField(ref signInStatus, value);
+        private set
+        {
+            if (!SetField(ref signInStatus, value))
+            {
+                return;
+            }
+
+            OnPropertyChanged(nameof(IsCodexSignedIn));
+            OnPropertyChanged(nameof(IsLoginFlowActive));
+            OnPropertyChanged(nameof(AuthenticationMenuTitle));
+            OnPropertyChanged(nameof(CanPerformAuthenticationMenuAction));
+        }
     }
 
     public CodexDeviceCodeLogin? ActiveLogin
@@ -141,6 +152,16 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
 
     public DateTimeOffset ReferenceDate =>
         options.DemoMode && options.EvidenceMode ? DemoQuotaData.ReferenceDate(deterministic: true) : DateTimeOffset.Now;
+
+    public bool IsDemoMode => options.DemoMode;
+
+    public bool IsCodexSignedIn => !options.DemoMode && SignInStatus == CodexSignInStatus.SignedIn;
+
+    public bool IsLoginFlowActive => IsLoginFlowActiveStatus(SignInStatus);
+
+    public string AuthenticationMenuTitle => IsCodexSignedIn ? "Log out" : "Log in";
+
+    public bool CanPerformAuthenticationMenuAction => !options.DemoMode && !IsLoginFlowActive;
 
     public async Task StartAsync()
     {
@@ -264,7 +285,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         {
             await OnUiAsync(() =>
             {
-                if (!IsLoginFlowActive(SignInStatus))
+                if (!IsLoginFlowActiveStatus(SignInStatus))
                 {
                     ActiveLogin = null;
                     SignInStatus = CodexSignInStatus.NeedsSignIn;
@@ -288,7 +309,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
 
     public async Task BeginCodexSignInAsync()
     {
-        if (options.DemoMode || SignInStatus is CodexSignInStatus.StartingSignIn or CodexSignInStatus.SigningIn)
+        if (options.DemoMode || IsLoginFlowActive)
         {
             return;
         }
@@ -316,7 +337,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
             await OnUiAsync(() =>
             {
                 ActiveLogin = null;
-                if (IsLoginFlowActive(SignInStatus))
+                if (IsLoginFlowActiveStatus(SignInStatus))
                 {
                     SignInStatus = CodexSignInStatus.NeedsSignIn;
                 }
@@ -356,6 +377,9 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
             UpdateDerivedDisplay(DateTimeOffset.Now);
         }).ConfigureAwait(false);
     }
+
+    public Task PerformAuthenticationMenuActionAsync() =>
+        IsCodexSignedIn ? LogoutCodexAsync() : BeginCodexSignInAsync();
 
     public void Dispose()
     {
@@ -507,7 +531,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
 
     private Task OnUiAsync(Action action) => uiDispatcher.InvokeAsync(action);
 
-    private static bool IsLoginFlowActive(CodexSignInStatus status) =>
+    private static bool IsLoginFlowActiveStatus(CodexSignInStatus status) =>
         status is CodexSignInStatus.StartingSignIn or CodexSignInStatus.SigningIn;
 
     private static bool IsRestartableLoginStartFailure(Exception error) =>
@@ -529,4 +553,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         return true;
     }
+
+    private void OnPropertyChanged(string propertyName) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }
