@@ -14,6 +14,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - The dashboard follows Avalonia's effective theme, so Windows can use the OS light/dark app mode. `--theme light|dark|system` can force a theme for local evidence.
 - Real Codex device-code sign-in and usage fetch code is present.
 - Sign-in lifecycle handling for cancellation and abandoned-login retry has local model tests.
+- Forecasting uses a C# port of the macOS app's TokenUsageForecast-style projection, including cycle-run segment/corridor data for future graph parity.
 - Windows power requests are isolated behind a Windows-only controller.
 - Preferred power mode is persisted locally.
 - Demo forecast diagnostics can be exported from the command line.

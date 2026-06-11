@@ -21,11 +21,16 @@ public sealed class QuotaForecastDiagnosticExporterTests
         var root = document.RootElement;
         var projection = root.GetProperty("projection");
         var samples = root.GetProperty("samples");
+        var forecast = projection.GetProperty("cycleRunForecast");
 
         Assert.Equal("local", root.GetProperty("syncStatus").GetString());
         Assert.Equal(72, projection.GetProperty("currentWeeklyUsedPercent").GetDouble());
         Assert.Equal("SlowDown", projection.GetProperty("paceState").GetString());
-        Assert.Equal(145, Math.Round(projection.GetProperty("highProjectedWeeklyUsedPercentAtReset").GetDouble()));
+        Assert.Equal(104, Math.Round(projection.GetProperty("lowProjectedWeeklyUsedPercentAtReset").GetDouble()));
+        Assert.Equal(147, Math.Round(projection.GetProperty("highProjectedWeeklyUsedPercentAtReset").GetDouble()));
+        Assert.True(forecast.GetProperty("lineSegmentCount").GetInt32() > 0);
+        Assert.True(forecast.GetProperty("highLineSegmentCount").GetInt32() > 0);
+        Assert.True(forecast.GetProperty("corridorPointCount").GetInt32() > 0);
         Assert.Equal(scenario.Samples.Count, samples.GetProperty("storedSampleCount").GetInt32());
         Assert.Equal(scenario.Samples.Count, samples.GetProperty("currentWindowSampleCount").GetInt32());
         Assert.True(samples.GetProperty("inputSampleCount").GetInt32() >= scenario.Samples.Count);

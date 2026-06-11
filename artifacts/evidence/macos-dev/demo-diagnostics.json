@@ -1,16 +1,42 @@
 {
-  "generatedAt": "2026-06-11T09:47:18.741567+02:00",
+  "generatedAt": "2026-06-11T09:53:30.940385+02:00",
   "now": "2026-06-11T14:00:00+02:00",
   "syncStatus": "local",
   "projection": {
     "currentWeeklyUsedPercent": 72,
     "idealWeeklyUsedPercent": 76.02017195767196,
-    "projectedWeeklyUsedPercentAtReset": 94.71170367792593,
-    "lowProjectedWeeklyUsedPercentAtReset": 94.71170367792593,
-    "highProjectedWeeklyUsedPercentAtReset": 145,
+    "projectedWeeklyUsedPercentAtReset": 87.82031745804382,
+    "lowProjectedWeeklyUsedPercentAtReset": 103.75189483399151,
+    "highProjectedWeeklyUsedPercentAtReset": 147.37706599063773,
     "weeklyResetDate": "2026-06-13T04:17:10+00:00",
     "weeklyWindowStartDate": "2026-06-06T04:17:10+00:00",
-    "paceState": "SlowDown"
+    "paceState": "SlowDown",
+    "cycleRunForecast": {
+      "projectedWeeklyUsedPercentAtReset": 103.75189483399151,
+      "lowProjectedWeeklyUsedPercentAtReset": 103.75189483399151,
+      "highProjectedWeeklyUsedPercentAtReset": 147.37706599063773,
+      "ghostRunCount": 31,
+      "averageRunCount": 32,
+      "lineSegmentCount": 64,
+      "lowLineSegmentCount": 64,
+      "highLineSegmentCount": 62,
+      "corridorPointCount": 243,
+      "observedIntensityRunCount": 37,
+      "firstLineSegment": {
+        "startDate": "2026-06-11T11:59:59.9999999+00:00",
+        "endDate": "2026-06-11T12:10:31.0754278+00:00",
+        "startUsedPercent": 72,
+        "endUsedPercent": 72.11764587710667,
+        "kind": "ProjectedIdle"
+      },
+      "lastLineSegment": {
+        "startDate": "2026-06-13T03:58:49.9999999+00:00",
+        "endDate": "2026-06-13T04:17:10+00:00",
+        "startUsedPercent": 103.53315771626326,
+        "endUsedPercent": 103.75189483399151,
+        "kind": "ProjectedActivity"
+      }
+    }
   },
   "samples": {
     "storedSampleCount": 6443,

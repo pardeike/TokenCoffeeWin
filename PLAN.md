@@ -32,13 +32,14 @@ Implemented:
 - Preferred power mode settings store.
 - Mockable Codex client boundary for model tests.
 - Tested sign-in lifecycle transitions for cancellation, abandoned-login start retry, and refresh while device-code login is active.
+- C# port of the macOS app's TokenUsageForecast-style projection, including burst-aware projection and cycle-run forecast structures.
 - Demo diagnostics export command.
 - Release checklist and evidence index.
 - Package verification script.
 
 Not complete yet:
 
-- Full parity with the macOS forecasting engine and graph rendering.
+- Graph rendering still does not draw the full forecast corridor/segments from the cycle forecast.
 - Windows tray/window behavior proven on real Windows.
 - Real Codex sign-in and usage fetch proven on real Windows.
 - Power behavior proven with `powercfg /requests`.
@@ -133,15 +134,16 @@ Acceptance:
 
 ### 2. Forecasting Parity
 
-- Replace the simplified Windows projection with a closer port of the macOS forecast behavior.
-- Preserve the seven-day window, sample filtering, sample dedupe, burst-aware projection, low/high range, and pace states.
-- Add fixture-based tests that lock down the demo scenario and at least one bursty-history scenario.
+- Keep the Windows forecast aligned with the macOS `TokenUsageForecast` behavior.
+- Preserve the seven-day window, sample filtering, burst-aware projection, low/high range, cycle-run forecast segments, corridor points, and pace states.
+- Add fixture-based tests as the macOS forecast model evolves.
 
 Acceptance:
 
 - Demo dashboard values still match the expected evidence scenario.
 - Forecast tests cover low/high estimates and pace state.
 - Graph input data includes enough structure to render forecast bands/segments.
+- Demo evidence projects `72% estimate 104-147%`, matching the current macOS forecast expectation.
 
 ### 3. Graph and UI Parity
 

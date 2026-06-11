@@ -14,7 +14,10 @@ public sealed class DemoQuotaDataTests
         Assert.Equal(72, scenario.Snapshot.Secondary?.UsedPercent);
         Assert.Equal(45, scenario.Snapshot.Primary?.UsedPercent);
         Assert.Equal(QuotaPaceState.SlowDown, projection.PaceState);
-        Assert.Equal(145, Math.Round(projection.HighProjectedWeeklyUsedPercentAtReset!.Value));
+        Assert.Equal(104, Math.Round(projection.LowProjectedWeeklyUsedPercentAtReset!.Value));
+        Assert.Equal(147, Math.Round(projection.HighProjectedWeeklyUsedPercentAtReset!.Value));
+        Assert.NotNull(projection.CycleRunForecast);
+        Assert.NotEmpty(projection.CycleRunForecast.HighLineSegments);
         Assert.Equal("codex", scenario.Samples.Last().LimitId);
     }
 

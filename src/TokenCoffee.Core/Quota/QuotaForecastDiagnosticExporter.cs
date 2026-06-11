@@ -36,7 +36,8 @@ public static class QuotaForecastDiagnosticExporter
                 projection.HighProjectedWeeklyUsedPercentAtReset,
                 projection.WeeklyResetDate,
                 projection.WeeklyWindowStartDate,
-                projection.PaceState
+                projection.PaceState,
+                cycleRunForecast = ForecastSummary(projection.CycleRunForecast)
             },
             samples = new
             {
@@ -83,6 +84,47 @@ public static class QuotaForecastDiagnosticExporter
                 && SameReset(sample.WeeklyResetsAt, resetDate))
             .OrderBy(sample => sample.CapturedAt)
             .ToArray();
+    }
+
+    private static object? ForecastSummary(QuotaCycleRunForecast? forecast)
+    {
+        if (forecast is null)
+        {
+            return null;
+        }
+
+        return new
+        {
+            forecast.ProjectedWeeklyUsedPercentAtReset,
+            forecast.LowProjectedWeeklyUsedPercentAtReset,
+            forecast.HighProjectedWeeklyUsedPercentAtReset,
+            ghostRunCount = forecast.GhostRuns.Count,
+            averageRunCount = forecast.AverageRuns.Count,
+            lineSegmentCount = forecast.LineSegments.Count,
+            lowLineSegmentCount = forecast.LowLineSegments.Count,
+            highLineSegmentCount = forecast.HighLineSegments.Count,
+            corridorPointCount = forecast.CorridorPoints.Count,
+            observedIntensityRunCount = forecast.ObservedIntensityRuns.Count,
+            firstLineSegment = SegmentSummary(forecast.LineSegments.FirstOrDefault()),
+            lastLineSegment = SegmentSummary(forecast.LineSegments.LastOrDefault())
+        };
+    }
+
+    private static object? SegmentSummary(QuotaForecastLineSegment? segment)
+    {
+        if (segment is null)
+        {
+            return null;
+        }
+
+        return new
+        {
+            segment.StartDate,
+            segment.EndDate,
+            segment.StartUsedPercent,
+            segment.EndUsedPercent,
+            segment.Kind
+        };
     }
 
     private static IReadOnlyList<QuotaSample> CurrentInputSamples(
