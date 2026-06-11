@@ -26,6 +26,9 @@
   - Verification now compares the zip file list exactly against the publish directory to catch stale, missing, or extra entries.
 - Added a mockable Codex client boundary and test dispatcher so model behavior can be tested without Windows or an Avalonia UI loop.
 - Added model tests for Codex sign-in cancellation, abandoned-login start retry, friendly abandoned-login error text, successful completion refresh, and refresh while device-code login is active.
+- Hardened sign-in cancellation/restart behavior:
+  - Late start failures after cancellation are treated as cancellation, not sign-in failure.
+  - Late completion failures after cancellation no longer overwrite a restarted device-code flow.
 - Ported the macOS app's TokenUsageForecast-style core projection to C#, including current-window filtering, burst-aware projection, cycle-run forecast segments, corridor points, and forecast diagnostics summary.
 - Updated `QuotaGraphControl` to render day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Added shared panel/tray menu actions:
@@ -76,7 +79,7 @@
   - `Keep screen on` maps to system and display requests.
 - Avoided creating a native Windows power request handle when applying initial `Off`.
 - Confirmed `scripts/test.sh` passes:
-  - 59 tests passed.
+  - 61 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`

@@ -38,6 +38,36 @@ public sealed class AppModelSignInTests
     }
 
     [Fact]
+    public async Task CancelDuringLoginStartIgnoresLateStartFailure()
+    {
+        var beginStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var beginRelease = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new FakeCodexClient
+        {
+            BeginAsync = async cancellationToken =>
+            {
+                beginStarted.SetResult();
+                await beginRelease.Task;
+                Assert.True(cancellationToken.IsCancellationRequested);
+                throw new InvalidOperationException("Login was not completed");
+            }
+        };
+        using var model = MakeModel(client);
+
+        var beginTask = model.BeginCodexSignInAsync();
+        await beginStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
+        model.CancelCodexSignIn();
+        beginRelease.SetResult();
+        await beginTask.WaitAsync(TimeSpan.FromSeconds(2));
+
+        Assert.Equal(CodexSignInStatus.NeedsSignIn, model.SignInStatus);
+        Assert.Null(model.ActiveLogin);
+        Assert.Null(model.LastQuotaErrorDate);
+        Assert.Null(model.LastQuotaErrorMessage);
+    }
+
+    [Fact]
     public async Task BeginSignInRetriesOnceAfterRestartableStartFailure()
     {
         var beginCalls = 0;
@@ -167,6 +197,58 @@ public sealed class AppModelSignInTests
         Assert.Null(model.ActiveLogin);
         Assert.False(model.IsCodexSignedIn);
         Assert.Equal(0, fetchCalls);
+        Assert.Null(model.LastQuotaErrorDate);
+        Assert.Null(model.LastQuotaErrorMessage);
+    }
+
+    [Fact]
+    public async Task LateCompletionFailureAfterCancelDoesNotOverwriteRestartedLogin()
+    {
+        var firstLogin = Login();
+        var secondLogin = new CodexDeviceCodeLogin("login-456", new Uri("https://auth.example.test/device"), "WXYZ-6789");
+        var firstCompleteStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var firstCompleteRelease = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var secondCompleteStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var beginCalls = 0;
+        var client = new FakeCodexClient
+        {
+            BeginAsync = _ =>
+            {
+                beginCalls++;
+                return Task.FromResult(beginCalls == 1 ? firstLogin : secondLogin);
+            },
+            CompleteAsync = async (deviceAuthId, userCode, cancellationToken) =>
+            {
+                if (deviceAuthId == "login-123")
+                {
+                    Assert.Equal("ABCD-1234", userCode);
+                    firstCompleteStarted.SetResult();
+                    await firstCompleteRelease.Task;
+                    Assert.True(cancellationToken.IsCancellationRequested);
+                    throw new InvalidOperationException("Login was not completed");
+                }
+
+                Assert.Equal("login-456", deviceAuthId);
+                Assert.Equal("WXYZ-6789", userCode);
+                secondCompleteStarted.SetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                return Tokens();
+            }
+        };
+        using var model = MakeModel(client);
+
+        await model.BeginCodexSignInAsync();
+        await firstCompleteStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
+        model.CancelCodexSignIn();
+        await model.BeginCodexSignInAsync();
+        await secondCompleteStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        firstCompleteRelease.SetResult();
+        await Task.Delay(100);
+
+        Assert.Equal(2, beginCalls);
+        Assert.Equal(CodexSignInStatus.SigningIn, model.SignInStatus);
+        Assert.Equal(secondLogin, model.ActiveLogin);
         Assert.Null(model.LastQuotaErrorDate);
         Assert.Null(model.LastQuotaErrorMessage);
     }

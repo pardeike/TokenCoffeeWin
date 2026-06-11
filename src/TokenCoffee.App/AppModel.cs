@@ -484,6 +484,9 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         catch (OperationCanceledException)
         {
         }
+        catch (Exception error) when (IsCancellationError(cancellationToken, error))
+        {
+        }
         catch (Exception error)
         {
             var message = LoginErrorMessage(error);
@@ -640,12 +643,23 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         {
             return (await quotaClient.BeginDeviceCodeLoginAsync(cancellationToken).ConfigureAwait(false), cancellationToken);
         }
+        catch (Exception error) when (IsCancellationError(cancellationToken, error))
+        {
+            throw new OperationCanceledException("Codex sign-in was cancelled.", error, cancellationToken);
+        }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested && IsRestartableLoginStartFailure(error))
         {
             CancelLogin();
             loginCancellation = new CancellationTokenSource();
             cancellationToken = loginCancellation.Token;
-            return (await quotaClient.BeginDeviceCodeLoginAsync(cancellationToken).ConfigureAwait(false), cancellationToken);
+            try
+            {
+                return (await quotaClient.BeginDeviceCodeLoginAsync(cancellationToken).ConfigureAwait(false), cancellationToken);
+            }
+            catch (Exception retryError) when (IsCancellationError(cancellationToken, retryError))
+            {
+                throw new OperationCanceledException("Codex sign-in was cancelled.", retryError, cancellationToken);
+            }
         }
     }
 
@@ -673,6 +687,11 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
 
     private static bool IsRestartableLoginStartFailure(Exception error) =>
         error.Message.Contains("Login was not completed", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsCancellationError(CancellationToken cancellationToken, Exception error) =>
+        cancellationToken.IsCancellationRequested
+        || error is OperationCanceledException
+        || error.InnerException is not null && IsCancellationError(cancellationToken, error.InnerException);
 
     private static string LoginErrorMessage(Exception error) =>
         IsRestartableLoginStartFailure(error)
