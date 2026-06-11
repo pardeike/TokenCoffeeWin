@@ -35,5 +35,6 @@ public sealed record CodexConfiguration(
             ? Append(BackendBaseUrl, "wham/usage")
             : Append(BackendBaseUrl, "api/codex/usage");
 
-    private static Uri Append(Uri baseUrl, string path) => new(baseUrl, path);
+    private static Uri Append(Uri baseUrl, string path) =>
+        new($"{baseUrl.AbsoluteUri.TrimEnd('/')}/{path.TrimStart('/')}");
 }

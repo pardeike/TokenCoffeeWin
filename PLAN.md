@@ -35,6 +35,7 @@ Implemented:
 - Tested sign-in lifecycle transitions for cancellation, abandoned-login start retry, and refresh while device-code login is active.
 - Runtime demo mode toggle that snapshots live state, applies bundled demo data, and restores live state or starts live runtime when disabled.
 - Clearer local model handling for expired sign-in and empty usage-refresh error messages.
+- Local Codex client tests for stale-token refresh, unauthorized usage retry with refreshed tokens, rejected refresh-token cleanup, and `/backend-api` usage URL preservation.
 - C# port of the macOS app's TokenUsageForecast-style projection, including burst-aware projection and cycle-run forecast structures.
 - Graph rendering uses alternating day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Demo diagnostics export command.
@@ -205,7 +206,7 @@ Acceptance:
 
 - Test device-code login on Windows.
 - Verify token storage survives restart through DPAPI.
-- Verify token refresh and unauthorized retry.
+- Prove token refresh and unauthorized retry against the real Codex service on Windows.
 - Verify logout clears the token store and UI.
 
 Acceptance:

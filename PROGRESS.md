@@ -38,8 +38,13 @@
 - Added clearer local model handling for expired sign-in and empty usage-refresh errors:
   - Expired sign-in moves the model back to `NeedsSignIn` with a re-sign-in prompt.
   - Empty usage-refresh exception messages display `Could not refresh Codex usage.`
+- Added local Codex client tests for token-refresh behavior:
+  - Stale stored tokens are refreshed before usage fetch.
+  - Unauthorized usage fetch retries once with refreshed tokens.
+  - Rejected refresh tokens are deleted and reported as needing sign-in.
+  - The configured `/backend-api` base path is preserved in the usage URL.
 - Confirmed `scripts/test.sh` passes:
-  - 32 tests passed.
+  - 35 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`

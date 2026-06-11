@@ -4,7 +4,7 @@ This file indexes proof collected for TokenCoffeeWin. Keep raw logs out of git u
 
 ## Local macOS Harness
 
-`scripts/test.sh` passed with 32 tests after the expired sign-in and usage-error message increment.
+`scripts/test.sh` passed with 35 tests after the Codex token-refresh client increment.
 
 | Date | Artifact | Proves |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ This file indexes proof collected for TokenCoffeeWin. Keep raw logs out of git u
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard.png` | Deterministic dashboard renders in forced light theme, including forecast corridor and low/high segment lines. |
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard-dark.png` | Deterministic dashboard renders in forced dark theme, including forecast corridor and low/high segment lines. |
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-diagnostics.json` | Demo projection, cycle-run forecast summary, input sample summary, and snapshot diagnostics export from the local harness. |
-| 2026-06-11 | `scripts/test.sh` | Model tests cover sign-in lifecycle, expired sign-in handling, usage-error fallback text, authentication menu state, runtime demo-mode restore/start behavior, forecast projection, diagnostics export shape, and default diagnostics path generation. |
+| 2026-06-11 | `scripts/test.sh` | Tests cover sign-in lifecycle, expired sign-in handling, usage-error fallback text, authentication menu state, runtime demo-mode restore/start behavior, Codex token refresh and unauthorized retry, forecast projection, diagnostics export shape, and default diagnostics path generation. |
 
 Current local evidence command:
 
