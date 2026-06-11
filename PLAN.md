@@ -38,6 +38,7 @@ Implemented:
 - Runtime demo mode toggle that snapshots live state, applies bundled demo data, and restores live state or starts live runtime when disabled.
 - Clearer local model handling for expired sign-in and empty usage-refresh error messages.
 - Local Codex client tests for stale-token refresh, unauthorized usage retry with refreshed tokens, rejected refresh-token cleanup, and `/backend-api` usage URL preservation.
+- Local Codex device-login client tests for device-code request mapping, legacy `usercode` response fallback, pending poll handling, token-code exchange, and saved auth tokens.
 - C# port of the macOS app's TokenUsageForecast-style projection, including burst-aware projection and cycle-run forecast structures.
 - Graph rendering uses alternating day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Demo diagnostics export command.
@@ -49,7 +50,7 @@ Not complete yet:
 
 - Graph rendering still needs real Windows display-scaling feedback and possible visual tuning.
 - Windows tray/window behavior proven on real Windows.
-- Real Codex sign-in and usage fetch proven on real Windows.
+- Real Codex sign-in and usage fetch proven against the live service on real Windows.
 - Power behavior proven with `powercfg /requests`.
 - Real Windows evidence for settings persistence and panel-open refresh behavior.
 - Live login cancellation/restart behavior proven against the real Codex service.
@@ -206,13 +207,14 @@ Acceptance:
 
 ### 6. Real Codex Flow
 
-- Test device-code login on Windows.
+- Prove live device-code login on Windows.
 - Verify token storage survives restart through DPAPI.
 - Prove token refresh and unauthorized retry against the real Codex service on Windows.
 - Prove logout clears the DPAPI token store on real Windows.
 
 Acceptance:
 
+- Local fake-service client tests cover device-code request, pending poll, token-code exchange, and saved tokens.
 - Tester can sign in, see real quota, restart the app, and still see quota without signing in again.
 - Logout returns to needs-sign-in and removes stored tokens.
 - Error states are comprehensible in the compact panel.

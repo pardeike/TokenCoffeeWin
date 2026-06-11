@@ -43,6 +43,11 @@
   - Unauthorized usage fetch retries once with refreshed tokens.
   - Rejected refresh tokens are deleted and reported as needing sign-in.
   - The configured `/backend-api` base path is preserved in the usage URL.
+- Added local Codex client tests for the device-code sign-in transport:
+  - Device-code request maps login id, user code, verification URL, client id, and user agent.
+  - Legacy `usercode` responses are accepted.
+  - Pending device-token polling continues through to authorization-code exchange.
+  - Token exchange saves returned auth tokens in the configured token store.
 - Added local auth token store tests:
   - JSON dev tokens round-trip across store instances.
   - JSON dev token deletion removes the file.
@@ -53,7 +58,7 @@
   - Opening the panel refreshes quota when no recent refresh exists.
   - Opening the panel does not refresh quota immediately after a recent refresh.
 - Confirmed `scripts/test.sh` passes:
-  - 42 tests passed.
+  - 45 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`
@@ -61,14 +66,14 @@
   - `artifacts/evidence/macos-dev/demo-diagnostics.json`
 - Confirmed `scripts/package-windows.sh` publishes a self-contained Windows package:
   - `dist/TokenCoffeeWin-win-x64.zip`
-  - Current local package output: 113M zip, 301M publish directory.
+  - Current local package output: 112M zip, 301M publish directory.
 - Found RegionShot visible-window capture is not reliable for this Avalonia surface because it can include background pixels. ScreenCaptureKit frontmost-window capture works.
 - Found RegionShot AX pressing cannot currently click the in-panel Avalonia menu button because the exposed element tree only resolves the window chrome group at those coordinates. A useful RegionShot improvement would be a raw coordinate click fallback for visible UI that is not AX-addressable.
 
 ## Next
 
 - Work through `PLAN.md` parity items before calling the app converted.
-- Manually exercise live sign-in/cancel/retry paths in the macOS harness before asking Windows friends to test the real Codex flow.
+- Manually exercise live sign-in/cancel/retry paths against the real Codex service before asking Windows friends to test the full flow.
 - Keep graph visual tuning open until Windows display-scaling screenshots are available.
 - Improve tray behavior after first friend feedback from real Windows, especially tray menu actions and active/off icon state.
 - Add Windows screenshots from friend testing, especially tray placement, display scaling, and dark-mode behavior.

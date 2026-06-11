@@ -8,6 +8,118 @@ namespace TokenCoffee.Tests;
 public sealed class CodexNativeClientTests
 {
     [Fact]
+    public async Task BeginDeviceCodeLoginMapsDeviceCodeResponse()
+    {
+        var store = new MemoryTokenStore(null);
+        var handler = new ScriptedHandler();
+        handler.Enqueue(request =>
+        {
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("/api/accounts/deviceauth/usercode", request.RequestUri?.AbsolutePath);
+            Assert.Contains("TokenCoffeeWin.Tests", request.Headers.UserAgent.ToString());
+            AssertJsonProperty(request, "client_id", "client-test");
+            return Json(new
+            {
+                device_auth_id = "device-123",
+                user_code = "ABCD-1234",
+                interval = 1
+            });
+        });
+        var client = MakeClient(handler, store);
+
+        var login = await client.BeginDeviceCodeLoginAsync();
+
+        Assert.Equal("device-123", login.LoginId);
+        Assert.Equal("ABCD-1234", login.UserCode);
+        Assert.Equal(new Uri("https://auth.example.test/codex/device"), login.VerificationUrl);
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task BeginDeviceCodeLoginUsesLegacyUserCodeFallback()
+    {
+        var store = new MemoryTokenStore(null);
+        var handler = new ScriptedHandler();
+        handler.Enqueue(request =>
+        {
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("/api/accounts/deviceauth/usercode", request.RequestUri?.AbsolutePath);
+            AssertJsonProperty(request, "client_id", "client-test");
+            return Json(new
+            {
+                device_auth_id = "device-legacy",
+                usercode = "WXYZ-9876"
+            });
+        });
+        var client = MakeClient(handler, store);
+
+        var login = await client.BeginDeviceCodeLoginAsync();
+
+        Assert.Equal("device-legacy", login.LoginId);
+        Assert.Equal("WXYZ-9876", login.UserCode);
+        Assert.Equal(new Uri("https://auth.example.test/codex/device"), login.VerificationUrl);
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task CompleteDeviceCodeLoginPollsUntilTokenCodeAndSavesTokens()
+    {
+        var store = new MemoryTokenStore(null);
+        var handler = new ScriptedHandler();
+        handler.Enqueue(request =>
+        {
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("/api/accounts/deviceauth/token", request.RequestUri?.AbsolutePath);
+            Assert.Contains("TokenCoffeeWin.Tests", request.Headers.UserAgent.ToString());
+            AssertJsonProperty(request, "device_auth_id", "device-123");
+            AssertJsonProperty(request, "user_code", "ABCD-1234");
+            return new HttpResponseMessage(HttpStatusCode.Forbidden)
+            {
+                Content = new StringContent("pending")
+            };
+        });
+        handler.Enqueue(request =>
+        {
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("/api/accounts/deviceauth/token", request.RequestUri?.AbsolutePath);
+            AssertJsonProperty(request, "device_auth_id", "device-123");
+            AssertJsonProperty(request, "user_code", "ABCD-1234");
+            return Json(new
+            {
+                authorization_code = "auth-code",
+                code_challenge = "challenge",
+                code_verifier = "verifier"
+            });
+        });
+        handler.Enqueue(request =>
+        {
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("/oauth/token", request.RequestUri?.AbsolutePath);
+            Assert.Contains("TokenCoffeeWin.Tests", request.Headers.UserAgent.ToString());
+            var body = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult() ?? "";
+            Assert.Contains("grant_type=authorization_code", body);
+            Assert.Contains("code=auth-code", body);
+            Assert.Contains("client_id=client-test", body);
+            Assert.Contains("code_verifier=verifier", body);
+            return Json(new
+            {
+                id_token = Jwt("device@example.test", "plus", "account-device"),
+                access_token = "access-device",
+                refresh_token = "refresh-device"
+            });
+        });
+        var client = MakeClient(handler, store);
+
+        var tokens = await client.CompleteDeviceCodeLoginAsync("device-123", "ABCD-1234");
+
+        Assert.Equal("access-device", tokens.AccessToken);
+        Assert.Equal("refresh-device", tokens.RefreshToken);
+        Assert.Equal("access-device", store.Tokens?.AccessToken);
+        Assert.Equal("refresh-device", store.Tokens?.RefreshToken);
+        Assert.Equal(3, handler.Requests.Count);
+    }
+
+    [Fact]
     public async Task FetchRefreshesStoredTokensBeforeUsageWhenTokenIsStale()
     {
         var store = new MemoryTokenStore(InitialTokens(DateTimeOffset.Now.AddDays(-9)));
@@ -135,6 +247,13 @@ public sealed class CodexNativeClientTests
         {
             Content = new StringContent(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json")
         };
+
+    private static void AssertJsonProperty(HttpRequestMessage request, string propertyName, string expected)
+    {
+        var body = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult() ?? "";
+        using var document = JsonDocument.Parse(body);
+        Assert.Equal(expected, document.RootElement.GetProperty(propertyName).GetString());
+    }
 
     private static object UsageResponse(double weeklyUsedPercent, double fiveHourUsedPercent)
     {
