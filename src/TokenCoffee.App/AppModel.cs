@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Avalonia.Threading;
 using TokenCoffee.App.Power;
 using TokenCoffee.Core.Codex;
 using TokenCoffee.Core.Power;
@@ -21,10 +20,11 @@ public enum CodexSignInStatus
 
 public sealed class AppModel : INotifyPropertyChanged, IDisposable
 {
-    private readonly CodexNativeClient quotaClient;
+    private readonly ICodexClient quotaClient;
     private readonly QuotaSampleStore sampleStore;
     private readonly IPowerController powerController;
     private readonly AppSettingsStore appSettingsStore;
+    private readonly IUiDispatcher uiDispatcher;
     private readonly AppRuntimeOptions options;
     private CancellationTokenSource? loginCancellation;
     private PeriodicTimer? refreshTimer;
@@ -44,17 +44,19 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
     private CodexDeviceCodeLogin? activeLogin;
 
     public AppModel(
-        CodexNativeClient quotaClient,
+        ICodexClient quotaClient,
         QuotaSampleStore sampleStore,
         IPowerController powerController,
         AppSettingsStore appSettingsStore,
-        AppRuntimeOptions options)
+        AppRuntimeOptions options,
+        IUiDispatcher? uiDispatcher = null)
     {
         this.quotaClient = quotaClient;
         this.sampleStore = sampleStore;
         this.powerController = powerController;
         this.appSettingsStore = appSettingsStore;
         this.options = options;
+        this.uiDispatcher = uiDispatcher ?? AvaloniaUiDispatcher.Instance;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -262,7 +264,12 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         {
             await OnUiAsync(() =>
             {
-                SignInStatus = CodexSignInStatus.NeedsSignIn;
+                if (!IsLoginFlowActive(SignInStatus))
+                {
+                    ActiveLogin = null;
+                    SignInStatus = CodexSignInStatus.NeedsSignIn;
+                }
+
                 LastQuotaErrorDate = null;
                 LastQuotaErrorMessage = null;
                 IsRefreshingQuota = false;
@@ -294,23 +301,36 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
 
         try
         {
-            var login = await quotaClient.BeginDeviceCodeLoginAsync(loginCancellation.Token).ConfigureAwait(false);
+            var (login, cancellationToken) = await BeginDeviceCodeLoginWithOneRestartAsync().ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
             await OnUiAsync(() =>
             {
                 ActiveLogin = login;
                 SignInStatus = CodexSignInStatus.SigningIn;
             }).ConfigureAwait(false);
 
-            _ = CompleteLoginAsync(login, loginCancellation.Token);
+            _ = CompleteLoginAsync(login, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            await OnUiAsync(() =>
+            {
+                ActiveLogin = null;
+                if (IsLoginFlowActive(SignInStatus))
+                {
+                    SignInStatus = CodexSignInStatus.NeedsSignIn;
+                }
+            }).ConfigureAwait(false);
         }
         catch (Exception error)
         {
+            var message = LoginErrorMessage(error);
             await OnUiAsync(() =>
             {
                 ActiveLogin = null;
                 SignInStatus = CodexSignInStatus.Failed;
                 LastQuotaErrorDate = DateTimeOffset.Now;
-                LastQuotaErrorMessage = error.Message;
+                LastQuotaErrorMessage = message;
             }).ConfigureAwait(false);
         }
     }
@@ -387,12 +407,13 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         }
         catch (Exception error)
         {
+            var message = LoginErrorMessage(error);
             await OnUiAsync(() =>
             {
                 ActiveLogin = null;
                 SignInStatus = CodexSignInStatus.Failed;
                 LastQuotaErrorDate = DateTimeOffset.Now;
-                LastQuotaErrorMessage = error.Message;
+                LastQuotaErrorMessage = message;
             }).ConfigureAwait(false);
         }
     }
@@ -468,16 +489,34 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         return result;
     }
 
-    private static Task OnUiAsync(Action action)
+    private async Task<(CodexDeviceCodeLogin Login, CancellationToken CancellationToken)> BeginDeviceCodeLoginWithOneRestartAsync()
     {
-        if (Dispatcher.UIThread.CheckAccess())
+        var cancellationToken = loginCancellation?.Token ?? CancellationToken.None;
+        try
         {
-            action();
-            return Task.CompletedTask;
+            return (await quotaClient.BeginDeviceCodeLoginAsync(cancellationToken).ConfigureAwait(false), cancellationToken);
         }
-
-        return Dispatcher.UIThread.InvokeAsync(action).GetTask();
+        catch (Exception error) when (!cancellationToken.IsCancellationRequested && IsRestartableLoginStartFailure(error))
+        {
+            CancelLogin();
+            loginCancellation = new CancellationTokenSource();
+            cancellationToken = loginCancellation.Token;
+            return (await quotaClient.BeginDeviceCodeLoginAsync(cancellationToken).ConfigureAwait(false), cancellationToken);
+        }
     }
+
+    private Task OnUiAsync(Action action) => uiDispatcher.InvokeAsync(action);
+
+    private static bool IsLoginFlowActive(CodexSignInStatus status) =>
+        status is CodexSignInStatus.StartingSignIn or CodexSignInStatus.SigningIn;
+
+    private static bool IsRestartableLoginStartFailure(Exception error) =>
+        error.Message.Contains("Login was not completed", StringComparison.OrdinalIgnoreCase);
+
+    private static string LoginErrorMessage(Exception error) =>
+        IsRestartableLoginStartFailure(error)
+            ? "Previous Codex sign-in was not completed. Try signing in again."
+            : string.IsNullOrWhiteSpace(error.Message) ? "Codex sign-in failed." : error.Message;
 
     private bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {

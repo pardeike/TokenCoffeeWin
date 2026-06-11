@@ -1,0 +1,197 @@
+using TokenCoffee.App;
+using TokenCoffee.App.Power;
+using TokenCoffee.Core.Codex;
+using TokenCoffee.Core.Power;
+using TokenCoffee.Core.Quota;
+using TokenCoffee.Core.Settings;
+
+namespace TokenCoffee.Tests;
+
+public sealed class AppModelSignInTests
+{
+    [Fact]
+    public async Task CancelDuringLoginStartReturnsToNeedsSignInWithoutFailure()
+    {
+        var beginStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new FakeCodexClient
+        {
+            BeginAsync = async cancellationToken =>
+            {
+                beginStarted.SetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                return Login();
+            }
+        };
+        using var model = MakeModel(client);
+
+        var beginTask = model.BeginCodexSignInAsync();
+        await beginStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.Equal(CodexSignInStatus.StartingSignIn, model.SignInStatus);
+
+        model.CancelCodexSignIn();
+        await beginTask.WaitAsync(TimeSpan.FromSeconds(2));
+
+        Assert.Equal(CodexSignInStatus.NeedsSignIn, model.SignInStatus);
+        Assert.Null(model.ActiveLogin);
+        Assert.Null(model.LastQuotaErrorDate);
+        Assert.Null(model.LastQuotaErrorMessage);
+    }
+
+    [Fact]
+    public async Task BeginSignInRetriesOnceAfterRestartableStartFailure()
+    {
+        var beginCalls = 0;
+        var login = Login();
+        var completeStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new FakeCodexClient
+        {
+            BeginAsync = _ =>
+            {
+                beginCalls++;
+                if (beginCalls == 1)
+                {
+                    throw new InvalidOperationException("Login was not completed");
+                }
+
+                return Task.FromResult(login);
+            },
+            CompleteAsync = async (_, _, cancellationToken) =>
+            {
+                completeStarted.SetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                return Tokens();
+            }
+        };
+        using var model = MakeModel(client);
+
+        await model.BeginCodexSignInAsync();
+        await completeStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
+        Assert.Equal(2, beginCalls);
+        Assert.Equal(CodexSignInStatus.SigningIn, model.SignInStatus);
+        Assert.Equal(login, model.ActiveLogin);
+        Assert.Null(model.LastQuotaErrorDate);
+        Assert.Null(model.LastQuotaErrorMessage);
+    }
+
+    [Fact]
+    public async Task RestartableStartFailureUsesFriendlyMessageAfterRetryFails()
+    {
+        var beginCalls = 0;
+        var client = new FakeCodexClient
+        {
+            BeginAsync = _ =>
+            {
+                beginCalls++;
+                throw new InvalidOperationException("Login was not completed");
+            }
+        };
+        using var model = MakeModel(client);
+
+        await model.BeginCodexSignInAsync();
+
+        Assert.Equal(2, beginCalls);
+        Assert.Equal(CodexSignInStatus.Failed, model.SignInStatus);
+        Assert.Null(model.ActiveLogin);
+        Assert.Equal("Previous Codex sign-in was not completed. Try signing in again.", model.LastQuotaErrorMessage);
+        Assert.NotNull(model.LastQuotaErrorDate);
+    }
+
+    [Fact]
+    public async Task RefreshNeedsSignInDoesNotInterruptActiveLogin()
+    {
+        var login = Login();
+        var completeStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var client = new FakeCodexClient
+        {
+            BeginAsync = _ => Task.FromResult(login),
+            CompleteAsync = async (_, _, cancellationToken) =>
+            {
+                completeStarted.SetResult();
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                return Tokens();
+            },
+            FetchAsync = _ => throw new CodexClientException("Codex needs ChatGPT sign-in.", needsSignIn: true)
+        };
+        using var model = MakeModel(client);
+
+        await model.BeginCodexSignInAsync();
+        await completeStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        await model.RefreshQuotaAsync();
+
+        Assert.Equal(CodexSignInStatus.SigningIn, model.SignInStatus);
+        Assert.Equal(login, model.ActiveLogin);
+        Assert.Null(model.LastQuotaErrorDate);
+        Assert.Null(model.LastQuotaErrorMessage);
+        Assert.False(model.IsRefreshingQuota);
+    }
+
+    private static AppModel MakeModel(FakeCodexClient client)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "TokenCoffeeWinTests", Guid.NewGuid().ToString("N"));
+        return new AppModel(
+            client,
+            new QuotaSampleStore(Path.Combine(directory, "quota-samples.jsonl")),
+            new FakePowerController(),
+            new AppSettingsStore(Path.Combine(directory, "settings.json")),
+            new AppRuntimeOptions(false, false, false, AppThemeMode.System, null),
+            new ImmediateUiDispatcher());
+    }
+
+    private static CodexDeviceCodeLogin Login() =>
+        new("login-123", new Uri("https://auth.example.test/device"), "ABCD-1234");
+
+    private static CodexAuthTokens Tokens() =>
+        new("id-token", "access-token", "refresh-token", DateTimeOffset.Now);
+
+    private sealed class ImmediateUiDispatcher : IUiDispatcher
+    {
+        public Task InvokeAsync(Action action)
+        {
+            action();
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakePowerController : IPowerController
+    {
+        public void Apply(PowerSessionMode mode)
+        {
+            _ = mode;
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+
+    private sealed class FakeCodexClient : ICodexClient
+    {
+        public Func<CancellationToken, Task<CodexRateLimitFetchResult>> FetchAsync { get; init; } =
+            _ => throw new InvalidOperationException("FetchAsync was not expected.");
+
+        public Func<CancellationToken, Task<CodexDeviceCodeLogin>> BeginAsync { get; init; } =
+            _ => throw new InvalidOperationException("BeginDeviceCodeLoginAsync was not expected.");
+
+        public Func<string, string, CancellationToken, Task<CodexAuthTokens>> CompleteAsync { get; init; } =
+            (_, _, _) => throw new InvalidOperationException("CompleteDeviceCodeLoginAsync was not expected.");
+
+        public Func<CancellationToken, Task> LogoutAsync { get; init; } =
+            _ => throw new InvalidOperationException("LogoutAsync was not expected.");
+
+        Task<CodexRateLimitFetchResult> ICodexClient.FetchAsync(CancellationToken cancellationToken) =>
+            FetchAsync(cancellationToken);
+
+        Task<CodexDeviceCodeLogin> ICodexClient.BeginDeviceCodeLoginAsync(CancellationToken cancellationToken) =>
+            BeginAsync(cancellationToken);
+
+        Task<CodexAuthTokens> ICodexClient.CompleteDeviceCodeLoginAsync(
+            string deviceAuthId,
+            string userCode,
+            CancellationToken cancellationToken) =>
+            CompleteAsync(deviceAuthId, userCode, cancellationToken);
+
+        Task ICodexClient.LogoutAsync(CancellationToken cancellationToken) =>
+            LogoutAsync(cancellationToken);
+    }
+}

@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace TokenCoffee.Core.Codex;
 
-public sealed class CodexNativeClient
+public sealed class CodexNativeClient : ICodexClient
 {
     private readonly CodexConfiguration configuration;
     private readonly HttpClient httpClient;

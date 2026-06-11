@@ -48,9 +48,9 @@ capture_dashboard() {
   fi
 
   regionshot --app "$app_pid" --frontmost-window --output "$image"
-  regionshot --ascii "$image" --ascii-width 120 --ascii-max-height 80 > "$text"
+  regionshot --ascii "$image" --ascii-width 120 --ascii-max-height 80 | sed 's/[[:blank:]]*$//' > "$text"
   cleanup
 }
 
-capture_dashboard system artifacts/evidence/macos-dev/demo-dashboard.png artifacts/evidence/macos-dev/demo-dashboard.txt artifacts/evidence/macos-dev/run.log
+capture_dashboard light artifacts/evidence/macos-dev/demo-dashboard.png artifacts/evidence/macos-dev/demo-dashboard.txt artifacts/evidence/macos-dev/run.log
 capture_dashboard dark artifacts/evidence/macos-dev/demo-dashboard-dark.png artifacts/evidence/macos-dev/demo-dashboard-dark.txt artifacts/evidence/macos-dev/run-dark.log

@@ -22,7 +22,7 @@ Implemented:
 
 - .NET/Avalonia solution with a macOS development harness and a Windows target.
 - Deterministic demo dashboard.
-- RegionShot screenshot evidence for light/system and forced dark mode.
+- RegionShot screenshot evidence for forced light and forced dark mode.
 - Self-contained `win-x64` publish from macOS.
 - Basic tray app wiring for Windows.
 - Basic Codex native auth and usage client.
@@ -30,6 +30,8 @@ Implemented:
 - Local JSONL quota sample store.
 - Basic Windows power request controller.
 - Preferred power mode settings store.
+- Mockable Codex client boundary for model tests.
+- Tested sign-in lifecycle transitions for cancellation, abandoned-login start retry, and refresh while device-code login is active.
 - Demo diagnostics export command.
 - Release checklist and evidence index.
 - Package verification script.
@@ -41,7 +43,7 @@ Not complete yet:
 - Real Codex sign-in and usage fetch proven on real Windows.
 - Power behavior proven with `powercfg /requests`.
 - Real Windows evidence for settings persistence and panel-open refresh behavior.
-- Login cancellation/restart robustness matching the macOS model.
+- Live login cancellation/restart behavior proven against the real Codex service.
 - About/menu/diagnostic actions matching the macOS app.
 - Windows screenshots for display scaling, light/dark mode, tray placement, and real usage.
 
@@ -117,7 +119,7 @@ Acceptance:
 
 - Port the macOS model behavior that is still missing:
   - Demo mode toggle that preserves/restores live state.
-  - Robust sign-in restart after abandoned login.
+  - Broader sign-in restart behavior after abandoned login, beyond the locally tested start failure.
   - Clearer login and usage error messages.
 - Keep CloudKit excluded, but preserve local sample retention and merge semantics.
 - Add tests for model state transitions that do not require Windows.
@@ -126,6 +128,7 @@ Acceptance:
 
 - `scripts/test.sh` passes.
 - Local demo still screenshots correctly.
+- Model tests cover login start cancellation, restartable abandoned-login start failure, and refresh not interrupting active device-code login.
 - Manual run can start, refresh, enter sign-in, cancel sign-in, and return to needs-sign-in state.
 
 ### 2. Forecasting Parity
@@ -154,7 +157,7 @@ Acceptance:
 
 Acceptance:
 
-- `scripts/capture-local-demo.sh` produces good light/system and dark screenshots.
+- `scripts/capture-local-demo.sh` produces good forced-light and forced-dark screenshots.
 - No clipped text at 480x272 in the demo scenario.
 - First Windows tester screenshots show acceptable layout at common scaling values.
 
