@@ -29,6 +29,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - AppModel tests cover preferred power mode load/save and panel-open quota refresh throttling.
 - Demo forecast diagnostics can be exported from the command line.
 - iCloud/CloudKit sync is intentionally absent; Windows v1 is local-only.
+- Current friend-test/v1 zip builds are intentionally unsigned. Windows SmartScreen warnings are expected.
 
 ## Requirements
 
@@ -102,6 +103,6 @@ The script publishes and verifies a self-contained unsigned `win-x64` build and 
 dist/TokenCoffeeWin-win-x64.zip
 ```
 
-Friends can test that zip on real Windows machines. See [FRIEND_TESTING.md](FRIEND_TESTING.md).
+The zip includes `README-Windows.txt` with run instructions and the short friend-test checklist. Friends can test that zip on real Windows machines. See [FRIEND_TESTING.md](FRIEND_TESTING.md).
 
 Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before treating a zip as release-ready. Accepted proof is tracked in [EVIDENCE.md](EVIDENCE.md).

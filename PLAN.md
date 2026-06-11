@@ -12,7 +12,7 @@ Build a release-ready Windows version of Token Coffee in this separate repositor
 - Evidence-based development with local macOS screenshots and real Windows screenshots from testers.
 
 CloudKit/iCloud sync is out of scope for Windows v1. The Windows app is local-only.
-Code signing is a release gate decision, not an implementation requirement for the local work cycle.
+Code signing is a release gate decision, not an implementation requirement for the local work cycle. The current friend-test/v1 zip path is intentionally unsigned unless real tester feedback changes that decision.
 
 ## Current State
 
@@ -24,6 +24,7 @@ Implemented:
 - Deterministic demo dashboard.
 - RegionShot screenshot evidence for forced light and forced dark mode.
 - Self-contained `win-x64` publish from macOS.
+- Packaged `README-Windows.txt` copied into the zip with run instructions, unsigned-build notice, and friend-test checklist.
 - Basic tray app wiring for Windows.
 - Shared panel/tray menu action set with Open/Close, Log in/Log out state, About, diagnostics export, Enable/Disable Demo Mode, and Quit.
 - Local tray presentation tests for Open/Close title, Log in/Log out enabled state, demo-mode enabled state, active/off icon choice, and tooltip text for each power mode.
@@ -126,7 +127,7 @@ Acceptance:
 
 - `RELEASE_CHECKLIST.md` can be followed without repo-specific guesswork.
 - `EVIDENCE.md` points to the current local evidence and any accepted Windows evidence.
-- `scripts/package-windows.sh` fails if the zip misses required runtime files.
+- `scripts/package-windows.sh` fails if the zip misses required runtime files or `README-Windows.txt`.
 
 ### 1. Core Model Parity
 
@@ -243,7 +244,7 @@ Acceptance:
 
 - `scripts/package-windows.sh` publishes from macOS.
 - The zip extracts and starts on a friend's Windows machine.
-- README and friend-testing docs match the package contents.
+- README, `README-Windows.txt`, and friend-testing docs match the package contents.
 
 ## Done Criteria For Windows v1
 
@@ -254,7 +255,7 @@ Windows v1 is done when:
 - `scripts/export-demo-diagnostics.sh` produces current forecast diagnostics.
 - `scripts/package-windows.sh` produces a tested `win-x64` zip.
 - At least one real Windows tester has verified startup, tray behavior, light/dark dashboard, real sign-in, token persistence after restart, and power requests.
-- The signing decision is recorded as signed or intentionally unsigned.
+- The signing decision is recorded as intentionally unsigned for the current v1/friend-test zip.
 - Known limitations are documented in README and friend-testing notes.
 - iCloud/CloudKit remains explicitly out of scope.
 

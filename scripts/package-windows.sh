@@ -16,6 +16,8 @@ dotnet publish src/TokenCoffee.App/TokenCoffee.App.csproj \
   -p:PublishReadyToRun=true \
   -o dist/publish-win-x64
 
+cp packaging/README-Windows.txt dist/publish-win-x64/README-Windows.txt
+
 (
   cd dist/publish-win-x64
   zip -qr ../TokenCoffeeWin-win-x64.zip .

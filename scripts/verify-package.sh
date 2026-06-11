@@ -13,6 +13,7 @@ fi
 
 required=(
   "TokenCoffee.App.exe"
+  "README-Windows.txt"
   "Resources/DemoQuotaData.json"
   "av_libglesv2.dll"
   "libHarfBuzzSharp.dll"
@@ -30,6 +31,20 @@ zip_listing="$(unzip -Z1 "$zip_path")"
 for path in "${required[@]}"; do
   if ! grep -Fxq "$path" <<<"$zip_listing"; then
     echo "Missing zipped file: $path" >&2
+    exit 1
+  fi
+done
+
+readme="$publish_dir/README-Windows.txt"
+for text in \
+  "TokenCoffee.App.exe" \
+  "unsigned test build" \
+  "Windows SmartScreen" \
+  "powercfg /requests" \
+  "notification area"
+do
+  if ! grep -Fq "$text" "$readme"; then
+    echo "README-Windows.txt missing expected text: $text" >&2
     exit 1
   fi
 done

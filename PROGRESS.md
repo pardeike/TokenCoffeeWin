@@ -17,6 +17,10 @@
 - Added forecast diagnostics export:
   - `artifacts/evidence/macos-dev/demo-diagnostics.json`
 - Added package verification to `scripts/package-windows.sh`.
+- Added `README-Windows.txt` to the Windows zip and package verification:
+  - The package README explains how to run `TokenCoffee.App.exe`.
+  - It records that current friend-test builds are unsigned and may trigger SmartScreen.
+  - It includes the short tester checklist for tray, demo mode, sign-in persistence, and `powercfg /requests`.
 - Added a mockable Codex client boundary and test dispatcher so model behavior can be tested without Windows or an Avalonia UI loop.
 - Added model tests for Codex sign-in cancellation, abandoned-login start retry, friendly abandoned-login error text, successful completion refresh, and refresh while device-code login is active.
 - Ported the macOS app's TokenUsageForecast-style core projection to C#, including current-window filtering, burst-aware projection, cycle-run forecast segments, corridor points, and forecast diagnostics summary.

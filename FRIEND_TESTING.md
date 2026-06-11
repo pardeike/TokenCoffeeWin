@@ -1,13 +1,13 @@
 # Friend Testing
 
-Ask testers to extract `TokenCoffeeWin-win-x64.zip` and run `TokenCoffee.App.exe`.
+Ask testers to extract `TokenCoffeeWin-win-x64.zip`, read `README-Windows.txt`, and run `TokenCoffee.App.exe`.
 
 Useful feedback:
 
 - Windows version.
 - CPU architecture.
 - Display scaling percentage.
-- Whether SmartScreen blocked the unsigned executable.
+- Whether SmartScreen warned or blocked the intentionally unsigned executable.
 - Whether the tray icon appears in the notification area or overflow menu.
 - Whether left click opens and closes the dashboard.
 - Whether the dashboard opens near the taskbar notification area and stays fully on-screen.

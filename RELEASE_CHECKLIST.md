@@ -32,7 +32,7 @@ artifacts/evidence/macos-dev/demo-dashboard-dark.png
 scripts/package-windows.sh
 ```
 
-- Confirm the script reports the expected zip and required files.
+- Confirm the script reports the expected zip, required runtime files, and `README-Windows.txt`.
 - Record the zip size in `PROGRESS.md` if it materially changes.
 
 ## Windows Friend Test Gate
@@ -64,8 +64,8 @@ Required evidence:
 
 ## Release Decision
 
-- Decide and document whether the zip is signed or intentionally unsigned.
-- If unsigned, document the expected SmartScreen warning in `README.md` and `FRIEND_TESTING.md`.
+- Current v1/friend-test zip decision: intentionally unsigned.
+- Confirm the expected SmartScreen warning remains documented in `README.md`, `FRIEND_TESTING.md`, and packaged `README-Windows.txt`.
 - Confirm installer/MSIX/winget/auto-update remain out of scope for v1.
 - Confirm known Windows limitations are documented.
 
