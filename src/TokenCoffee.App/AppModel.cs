@@ -311,7 +311,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
                 IsRefreshingQuota = false;
             }).ConfigureAwait(false);
         }
-        catch (CodexClientException error) when (error.NeedsSignIn)
+        catch (CodexClientException error) when (error.NeedsSignIn || error.Unauthorized)
         {
             await OnUiAsync(() =>
             {
@@ -326,8 +326,8 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
                     SignInStatus = CodexSignInStatus.NeedsSignIn;
                 }
 
-                LastQuotaErrorDate = null;
-                LastQuotaErrorMessage = null;
+                LastQuotaErrorDate = error.Unauthorized ? DateTimeOffset.Now : null;
+                LastQuotaErrorMessage = error.Unauthorized ? "Codex sign-in expired. Sign in again." : null;
                 IsRefreshingQuota = false;
             }).ConfigureAwait(false);
         }
@@ -341,7 +341,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
                 }
 
                 LastQuotaErrorDate = DateTimeOffset.Now;
-                LastQuotaErrorMessage = error.Message;
+                LastQuotaErrorMessage = UsageErrorMessage(error);
                 IsRefreshingQuota = false;
             }).ConfigureAwait(false);
         }
@@ -677,6 +677,9 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         IsRestartableLoginStartFailure(error)
             ? "Previous Codex sign-in was not completed. Try signing in again."
             : string.IsNullOrWhiteSpace(error.Message) ? "Codex sign-in failed." : error.Message;
+
+    private static string UsageErrorMessage(Exception error) =>
+        string.IsNullOrWhiteSpace(error.Message) ? "Could not refresh Codex usage." : error.Message;
 
     private bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {

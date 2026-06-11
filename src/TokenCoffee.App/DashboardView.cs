@@ -296,7 +296,9 @@ public sealed class DashboardView : Border, IDisposable
                 stack.Children.Add(AuthTitle("Checking Codex", "Looking for an existing ChatGPT sign-in."));
                 break;
             case CodexSignInStatus.NeedsSignIn:
-                stack.Children.Add(AuthTitle("Sign in to Codex", "Use your ChatGPT account to read Codex usage limits."));
+                stack.Children.Add(AuthTitle(
+                    "Sign in to Codex",
+                    model.LastQuotaErrorMessage ?? "Use your ChatGPT account to read Codex usage limits."));
                 stack.Children.Add(AuthButton("Sign in", () => _ = model.BeginCodexSignInAsync()));
                 break;
             case CodexSignInStatus.StartingSignIn:

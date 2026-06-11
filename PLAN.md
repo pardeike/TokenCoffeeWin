@@ -34,6 +34,7 @@ Implemented:
 - Mockable Codex client boundary for model tests.
 - Tested sign-in lifecycle transitions for cancellation, abandoned-login start retry, and refresh while device-code login is active.
 - Runtime demo mode toggle that snapshots live state, applies bundled demo data, and restores live state or starts live runtime when disabled.
+- Clearer local model handling for expired sign-in and empty usage-refresh error messages.
 - C# port of the macOS app's TokenUsageForecast-style projection, including burst-aware projection and cycle-run forecast structures.
 - Graph rendering uses alternating day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Demo diagnostics export command.
@@ -124,7 +125,6 @@ Acceptance:
 
 - Port the macOS model behavior that is still missing:
   - Broader sign-in restart behavior after abandoned login, beyond the locally tested start failure.
-  - Clearer login and usage error messages.
 - Keep CloudKit excluded, but preserve local sample retention and merge semantics.
 - Add tests for model state transitions that do not require Windows.
 

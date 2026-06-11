@@ -35,8 +35,11 @@
   - Bundled demo data is applied while demo mode is active.
   - Disabling demo mode restores previous live state or starts live runtime if the app was launched in demo mode.
   - Demo mode cannot be enabled while a device-code sign-in flow is active.
+- Added clearer local model handling for expired sign-in and empty usage-refresh errors:
+  - Expired sign-in moves the model back to `NeedsSignIn` with a re-sign-in prompt.
+  - Empty usage-refresh exception messages display `Could not refresh Codex usage.`
 - Confirmed `scripts/test.sh` passes:
-  - 30 tests passed.
+  - 32 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`
@@ -44,7 +47,7 @@
   - `artifacts/evidence/macos-dev/demo-diagnostics.json`
 - Confirmed `scripts/package-windows.sh` publishes a self-contained Windows package:
   - `dist/TokenCoffeeWin-win-x64.zip`
-  - Current local package output: 113M zip, 301M publish directory.
+  - Current local package output: 112M zip, 301M publish directory.
 - Found RegionShot visible-window capture is not reliable for this Avalonia surface because it can include background pixels. ScreenCaptureKit frontmost-window capture works.
 - Found RegionShot AX pressing cannot currently click the in-panel Avalonia menu button because the exposed element tree only resolves the window chrome group at those coordinates. A useful RegionShot improvement would be a raw coordinate click fallback for visible UI that is not AX-addressable.
 

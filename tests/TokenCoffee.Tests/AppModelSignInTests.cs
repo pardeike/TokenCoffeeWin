@@ -127,6 +127,62 @@ public sealed class AppModelSignInTests
     }
 
     [Fact]
+    public async Task RefreshUnauthorizedReturnsToNeedsSignInWithFriendlyMessage()
+    {
+        var fetchCalls = 0;
+        var client = new FakeCodexClient
+        {
+            FetchAsync = _ =>
+            {
+                fetchCalls++;
+                return fetchCalls == 1
+                    ? Task.FromResult(FetchResult())
+                    : throw new CodexClientException("Codex sign-in expired.", unauthorized: true);
+            }
+        };
+        using var model = MakeModel(client);
+
+        await model.RefreshQuotaAsync();
+        await model.RefreshQuotaAsync();
+
+        Assert.Equal(2, fetchCalls);
+        Assert.False(model.IsCodexSignedIn);
+        Assert.Equal(CodexSignInStatus.NeedsSignIn, model.SignInStatus);
+        Assert.Equal("Codex sign-in expired. Sign in again.", model.LastQuotaErrorMessage);
+        Assert.NotNull(model.LastQuotaErrorDate);
+        Assert.False(model.IsRefreshingQuota);
+    }
+
+    [Fact]
+    public async Task RefreshUsageErrorWithEmptyMessageUsesFriendlyFallback()
+    {
+        var fetchCalls = 0;
+        var client = new FakeCodexClient
+        {
+            FetchAsync = _ =>
+            {
+                fetchCalls++;
+                return fetchCalls == 1
+                    ? Task.FromResult(FetchResult())
+                    : throw new Exception("");
+            }
+        };
+        using var model = MakeModel(client);
+
+        await model.RefreshQuotaAsync();
+        var liveSnapshot = model.QuotaSnapshot;
+        await model.RefreshQuotaAsync();
+
+        Assert.Equal(2, fetchCalls);
+        Assert.True(model.IsCodexSignedIn);
+        Assert.Equal(CodexSignInStatus.SignedIn, model.SignInStatus);
+        Assert.Same(liveSnapshot, model.QuotaSnapshot);
+        Assert.Equal("Could not refresh Codex usage.", model.LastQuotaErrorMessage);
+        Assert.NotNull(model.LastQuotaErrorDate);
+        Assert.False(model.IsRefreshingQuota);
+    }
+
+    [Fact]
     public async Task AuthenticationMenuStateTracksSignedInAndLogout()
     {
         var logoutCalled = false;
