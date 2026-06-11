@@ -48,7 +48,7 @@ Required evidence:
 - Windows version, architecture, and display scaling.
 - Tray icon screenshot.
 - Tray menu screenshot.
-- Tray menu action result for Open/Close, About, Export Forecast Diagnostics, Log in/Log out, and Quit.
+- Tray menu action result for Open/Close, About, Export Forecast Diagnostics, Log in/Log out, Enable/Disable Demo Mode, and Quit.
 - Dashboard screenshot in light mode.
 - Dashboard screenshot in dark mode.
 - Real sign-in screenshot if the tester is comfortable testing it.

@@ -179,6 +179,12 @@ public sealed class AppModelSignInTests
         Assert.True(model.IsLoginFlowActive);
         Assert.Equal("Log in", model.AuthenticationMenuTitle);
         Assert.False(model.CanPerformAuthenticationMenuAction);
+        Assert.False(model.CanToggleDemoMode);
+
+        await model.ToggleDemoModeAsync();
+
+        Assert.False(model.IsDemoMode);
+        Assert.Equal(CodexSignInStatus.SigningIn, model.SignInStatus);
     }
 
     [Fact]

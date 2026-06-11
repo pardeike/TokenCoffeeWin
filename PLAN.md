@@ -25,7 +25,7 @@ Implemented:
 - RegionShot screenshot evidence for forced light and forced dark mode.
 - Self-contained `win-x64` publish from macOS.
 - Basic tray app wiring for Windows.
-- Shared panel/tray menu action set with Open/Close, Log in/Log out state, About, diagnostics export, demo indicator, and Quit.
+- Shared panel/tray menu action set with Open/Close, Log in/Log out state, About, diagnostics export, Enable/Disable Demo Mode, and Quit.
 - Basic Codex native auth and usage client.
 - DPAPI-backed token store on Windows and JSON dev token store on non-Windows.
 - Local JSONL quota sample store.
@@ -33,6 +33,7 @@ Implemented:
 - Preferred power mode settings store.
 - Mockable Codex client boundary for model tests.
 - Tested sign-in lifecycle transitions for cancellation, abandoned-login start retry, and refresh while device-code login is active.
+- Runtime demo mode toggle that snapshots live state, applies bundled demo data, and restores live state or starts live runtime when disabled.
 - C# port of the macOS app's TokenUsageForecast-style projection, including burst-aware projection and cycle-run forecast structures.
 - Graph rendering uses alternating day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Demo diagnostics export command.
@@ -122,7 +123,6 @@ Acceptance:
 ### 1. Core Model Parity
 
 - Port the macOS model behavior that is still missing:
-  - Demo mode toggle that preserves/restores live state.
   - Broader sign-in restart behavior after abandoned login, beyond the locally tested start failure.
   - Clearer login and usage error messages.
 - Keep CloudKit excluded, but preserve local sample retention and merge semantics.
@@ -181,7 +181,7 @@ Acceptance:
   - About.
   - Quit.
   - Forecast diagnostics export.
-  - Demo indicator in demo mode.
+  - Enable/disable demo mode.
 
 Acceptance:
 

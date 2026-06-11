@@ -42,11 +42,11 @@ layout: 120x38 chars
 
 ocr:
 - [x=394 y=14 w=172 h=26 confidence=1.00] "Token Coffee"
-- [x=122 y=96 w=38 h=24 confidence=1.00] "Off"
+- [x=122 y=96 w=38 h=22 confidence=1.00] "Off"
 - [x=276 y=98 w=178 h=24 confidence=1.00] "Keep PC awake"
 - [x=502 y=98 w=181 h=28 confidence=1.00] "Keep screen on"
 - [x=888 y=104 w=24 h=8 confidence=0.50] "•.."
-- [x=24 y=182 w=126 h=46 confidence=1.00] "72%"
+- [x=26 y=184 w=122 h=42 confidence=1.00] "72%"
 - [x=139 y=200 w=299 h=32 confidence=1.00] "• estimate 104-147%"
 - [x=800 y=196 w=136 h=28 confidence=1.00] "Sat 06:17"
 - [x=28 y=346 w=34 h=18 confidence=1.00] "100"

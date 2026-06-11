@@ -11,7 +11,8 @@ Useful feedback:
 - Whether the tray icon appears in the notification area or overflow menu.
 - Whether left click opens and closes the dashboard.
 - Whether right click opens the menu.
-- Whether the tray menu includes Open/Close, About, Export Forecast Diagnostics, Log in or Log out, and Quit.
+- Whether the tray menu includes Open/Close, About, Export Forecast Diagnostics, Log in or Log out, Enable or Disable Demo Mode, and Quit.
+- Whether Enable Demo Mode switches to the bundled 72% demo dashboard and Disable Demo Mode returns to the previous live or sign-in state.
 - Whether Export Forecast Diagnostics creates a JSON file under `%LocalAppData%\TokenCoffee\Diagnostics`.
 - Whether the tray icon/tooltip changes when switching between `Off`, `Keep PC awake`, and `Keep screen on`.
 - Whether the preferred power mode survives app restart.

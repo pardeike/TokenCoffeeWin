@@ -49,6 +49,7 @@ public sealed class App : Application
                 ClosePanel,
                 () => _ = model.PerformAuthenticationMenuActionAsync(),
                 () => _ = ExportDiagnosticsToDefaultPathAsync(model),
+                () => _ = model.ToggleDemoModeAsync(),
                 () => desktop.Shutdown());
             window = new MainWindow(model, menuActions);
             desktop.MainWindow = window;
@@ -91,7 +92,10 @@ public sealed class App : Application
         {
             Command = new RelayCommand(() => _ = model.PerformAuthenticationMenuActionAsync())
         };
-        demoModeMenuItem = new NativeMenuItem("Demo mode") { IsEnabled = false };
+        demoModeMenuItem = new NativeMenuItem(model.DemoModeMenuTitle)
+        {
+            Command = new RelayCommand(() => _ = model.ToggleDemoModeAsync())
+        };
 
         menu.Items.Add(openCloseMenuItem);
         menu.Items.Add(new NativeMenuItem("About") { Command = new RelayCommand(ShowAbout) });
@@ -101,10 +105,7 @@ public sealed class App : Application
         });
         menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(authenticationMenuItem);
-        if (model.IsDemoMode)
-        {
-            menu.Items.Add(demoModeMenuItem);
-        }
+        menu.Items.Add(demoModeMenuItem);
 
         menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(new NativeMenuItem("Quit Token Coffee") { Command = new RelayCommand(() => desktop.Shutdown()) });
@@ -216,7 +217,8 @@ public sealed class App : Application
 
         if (demoModeMenuItem is not null)
         {
-            demoModeMenuItem.IsVisible = model.IsDemoMode;
+            demoModeMenuItem.Header = model.DemoModeMenuTitle;
+            demoModeMenuItem.IsEnabled = model.CanToggleDemoMode;
         }
     }
 

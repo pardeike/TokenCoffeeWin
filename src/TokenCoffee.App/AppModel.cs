@@ -26,6 +26,8 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
     private readonly AppSettingsStore appSettingsStore;
     private readonly IUiDispatcher uiDispatcher;
     private readonly AppRuntimeOptions options;
+    private bool isDemoMode;
+    private bool hasStartedLiveRuntime;
     private CancellationTokenSource? loginCancellation;
     private PeriodicTimer? refreshTimer;
     private Task? refreshLoopTask;
@@ -42,6 +44,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
     private string quotaSyncStatus = "local";
     private CodexSignInStatus signInStatus = CodexSignInStatus.Unknown;
     private CodexDeviceCodeLogin? activeLogin;
+    private AppModelLiveState? liveStateBeforeDemoMode;
 
     public AppModel(
         ICodexClient quotaClient,
@@ -56,6 +59,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         this.powerController = powerController;
         this.appSettingsStore = appSettingsStore;
         this.options = options;
+        isDemoMode = options.DemoMode;
         this.uiDispatcher = uiDispatcher ?? AvaloniaUiDispatcher.Instance;
     }
 
@@ -141,6 +145,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
             OnPropertyChanged(nameof(IsLoginFlowActive));
             OnPropertyChanged(nameof(AuthenticationMenuTitle));
             OnPropertyChanged(nameof(CanPerformAuthenticationMenuAction));
+            OnPropertyChanged(nameof(CanToggleDemoMode));
         }
     }
 
@@ -151,26 +156,41 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
     }
 
     public DateTimeOffset ReferenceDate =>
-        options.DemoMode && options.EvidenceMode ? DemoQuotaData.ReferenceDate(deterministic: true) : DateTimeOffset.Now;
+        IsDemoMode && options.EvidenceMode ? DemoQuotaData.ReferenceDate(deterministic: true) : DateTimeOffset.Now;
 
-    public bool IsDemoMode => options.DemoMode;
+    public bool IsDemoMode => isDemoMode;
 
-    public bool IsCodexSignedIn => !options.DemoMode && SignInStatus == CodexSignInStatus.SignedIn;
+    public bool IsCodexSignedIn => !IsDemoMode && SignInStatus == CodexSignInStatus.SignedIn;
 
     public bool IsLoginFlowActive => IsLoginFlowActiveStatus(SignInStatus);
 
     public string AuthenticationMenuTitle => IsCodexSignedIn ? "Log out" : "Log in";
 
-    public bool CanPerformAuthenticationMenuAction => !options.DemoMode && !IsLoginFlowActive;
+    public bool CanPerformAuthenticationMenuAction => !IsDemoMode && !IsLoginFlowActive;
+
+    public bool CanToggleDemoMode => !IsLoginFlowActive;
+
+    public string DemoModeMenuTitle => IsDemoMode ? "Disable Demo Mode" : "Enable Demo Mode";
 
     public async Task StartAsync()
     {
-        if (options.DemoMode)
+        if (IsDemoMode)
         {
             await ApplyDemoAsync().ConfigureAwait(false);
             return;
         }
 
+        await StartLiveRuntimeAsync().ConfigureAwait(false);
+    }
+
+    private async Task StartLiveRuntimeAsync()
+    {
+        if (hasStartedLiveRuntime)
+        {
+            return;
+        }
+
+        hasStartedLiveRuntime = true;
         var settings = await appSettingsStore.LoadAsync().ConfigureAwait(false);
         await OnUiAsync(() => PowerMode = settings.PreferredPowerMode).ConfigureAwait(false);
         ApplyPowerMode();
@@ -188,7 +208,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         }
 
         PowerMode = mode;
-        if (!options.DemoMode)
+        if (!IsDemoMode)
         {
             _ = SavePreferredPowerModeAsync(mode);
         }
@@ -206,7 +226,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
 
     public bool ShouldRefreshQuotaOnPanelOpen(DateTimeOffset now)
     {
-        if (options.DemoMode || IsRefreshingQuota)
+        if (IsDemoMode || IsRefreshingQuota)
         {
             return false;
         }
@@ -251,7 +271,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
 
     public async Task RefreshQuotaAsync()
     {
-        if (options.DemoMode || IsRefreshingQuota)
+        if (IsDemoMode || IsRefreshingQuota)
         {
             return;
         }
@@ -268,8 +288,18 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
                 samples = await sampleStore.MergeAsync([sample], now: capturedAt).ConfigureAwait(false);
             }
 
+            if (IsDemoMode)
+            {
+                return;
+            }
+
             await OnUiAsync(() =>
             {
+                if (IsDemoMode)
+                {
+                    return;
+                }
+
                 QuotaSnapshot = snapshot;
                 QuotaSamples = samples;
                 LastQuotaRefresh = capturedAt;
@@ -285,6 +315,11 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         {
             await OnUiAsync(() =>
             {
+                if (IsDemoMode)
+                {
+                    return;
+                }
+
                 if (!IsLoginFlowActiveStatus(SignInStatus))
                 {
                     ActiveLogin = null;
@@ -300,6 +335,11 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
         {
             await OnUiAsync(() =>
             {
+                if (IsDemoMode)
+                {
+                    return;
+                }
+
                 LastQuotaErrorDate = DateTimeOffset.Now;
                 LastQuotaErrorMessage = error.Message;
                 IsRefreshingQuota = false;
@@ -309,7 +349,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
 
     public async Task BeginCodexSignInAsync()
     {
-        if (options.DemoMode || IsLoginFlowActive)
+        if (IsDemoMode || IsLoginFlowActive)
         {
             return;
         }
@@ -326,6 +366,11 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
             cancellationToken.ThrowIfCancellationRequested();
             await OnUiAsync(() =>
             {
+                if (IsDemoMode)
+                {
+                    return;
+                }
+
                 ActiveLogin = login;
                 SignInStatus = CodexSignInStatus.SigningIn;
             }).ConfigureAwait(false);
@@ -381,6 +426,9 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
     public Task PerformAuthenticationMenuActionAsync() =>
         IsCodexSignedIn ? LogoutCodexAsync() : BeginCodexSignInAsync();
 
+    public Task ToggleDemoModeAsync() =>
+        IsDemoMode ? DisableDemoModeAsync() : CanToggleDemoMode ? EnableDemoModeAsync() : Task.CompletedTask;
+
     public void Dispose()
     {
         refreshTimer?.Dispose();
@@ -402,6 +450,7 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
             LastQuotaRefresh = scenario.Now;
             LastQuotaErrorDate = null;
             LastQuotaErrorMessage = null;
+            IsRefreshingQuota = false;
             QuotaSyncStatus = "local";
             SignInStatus = CodexSignInStatus.SignedIn;
             UpdateDerivedDisplay(scenario.Now);
@@ -421,6 +470,11 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
                 .ConfigureAwait(false);
             await OnUiAsync(() =>
             {
+                if (IsDemoMode)
+                {
+                    return;
+                }
+
                 ActiveLogin = null;
                 SignInStatus = CodexSignInStatus.Unknown;
             }).ConfigureAwait(false);
@@ -434,6 +488,11 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
             var message = LoginErrorMessage(error);
             await OnUiAsync(() =>
             {
+                if (IsDemoMode)
+                {
+                    return;
+                }
+
                 ActiveLogin = null;
                 SignInStatus = CodexSignInStatus.Failed;
                 LastQuotaErrorDate = DateTimeOffset.Now;
@@ -465,6 +524,66 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
     {
         Projection = QuotaProjectionEngine.Make(QuotaSnapshot, QuotaSamples, now);
         GraphSamples = DisplayGraphSamples(QuotaSnapshot, QuotaSamples, now);
+    }
+
+    private async Task EnableDemoModeAsync()
+    {
+        if (IsDemoMode)
+        {
+            return;
+        }
+
+        liveStateBeforeDemoMode = new AppModelLiveState(
+            PowerErrorMessage,
+            QuotaSnapshot,
+            QuotaSamples,
+            Projection,
+            GraphSamples,
+            LastQuotaRefresh,
+            LastQuotaErrorDate,
+            LastQuotaErrorMessage,
+            QuotaSyncStatus,
+            SignInStatus,
+            ActiveLogin);
+        SetDemoMode(true);
+        await ApplyDemoAsync().ConfigureAwait(false);
+    }
+
+    private async Task DisableDemoModeAsync()
+    {
+        if (!IsDemoMode)
+        {
+            return;
+        }
+
+        SetDemoMode(false);
+        if (liveStateBeforeDemoMode is { } liveState)
+        {
+            await OnUiAsync(() =>
+            {
+                PowerErrorMessage = liveState.PowerErrorMessage;
+                QuotaSnapshot = liveState.QuotaSnapshot;
+                QuotaSamples = liveState.QuotaSamples;
+                Projection = liveState.Projection;
+                GraphSamples = liveState.GraphSamples;
+                LastQuotaRefresh = liveState.LastQuotaRefresh;
+                LastQuotaErrorDate = liveState.LastQuotaErrorDate;
+                LastQuotaErrorMessage = liveState.LastQuotaErrorMessage;
+                QuotaSyncStatus = liveState.QuotaSyncStatus;
+                SignInStatus = liveState.SignInStatus;
+                ActiveLogin = liveState.ActiveLogin;
+                IsRefreshingQuota = false;
+            }).ConfigureAwait(false);
+            liveStateBeforeDemoMode = null;
+            if (hasStartedLiveRuntime)
+            {
+                _ = RefreshQuotaAsync();
+            }
+
+            return;
+        }
+
+        await StartLiveRuntimeAsync().ConfigureAwait(false);
     }
 
     private static IReadOnlyList<QuotaSample> DisplayGraphSamples(
@@ -531,6 +650,23 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
 
     private Task OnUiAsync(Action action) => uiDispatcher.InvokeAsync(action);
 
+    private void SetDemoMode(bool value)
+    {
+        if (isDemoMode == value)
+        {
+            return;
+        }
+
+        isDemoMode = value;
+        OnPropertyChanged(nameof(IsDemoMode));
+        OnPropertyChanged(nameof(ReferenceDate));
+        OnPropertyChanged(nameof(IsCodexSignedIn));
+        OnPropertyChanged(nameof(AuthenticationMenuTitle));
+        OnPropertyChanged(nameof(CanPerformAuthenticationMenuAction));
+        OnPropertyChanged(nameof(CanToggleDemoMode));
+        OnPropertyChanged(nameof(DemoModeMenuTitle));
+    }
+
     private static bool IsLoginFlowActiveStatus(CodexSignInStatus status) =>
         status is CodexSignInStatus.StartingSignIn or CodexSignInStatus.SigningIn;
 
@@ -557,3 +693,16 @@ public sealed class AppModel : INotifyPropertyChanged, IDisposable
     private void OnPropertyChanged(string propertyName) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }
+
+sealed record AppModelLiveState(
+    string? PowerErrorMessage,
+    RateLimitSnapshot? QuotaSnapshot,
+    IReadOnlyList<QuotaSample> QuotaSamples,
+    QuotaProjection Projection,
+    IReadOnlyList<QuotaSample> GraphSamples,
+    DateTimeOffset? LastQuotaRefresh,
+    DateTimeOffset? LastQuotaErrorDate,
+    string? LastQuotaErrorMessage,
+    string QuotaSyncStatus,
+    CodexSignInStatus SignInStatus,
+    CodexDeviceCodeLogin? ActiveLogin);

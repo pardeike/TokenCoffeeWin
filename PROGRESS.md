@@ -26,12 +26,17 @@
   - Log in/Log out title and enabled state from the model.
   - About window.
   - Forecast diagnostics export to the default local diagnostics folder.
-  - Demo mode indicator.
+  - Enable/disable demo mode.
   - Quit.
 - Added active/off tray icon and tooltip state updates tied to the selected power mode.
 - Added tests for authentication menu state and default diagnostics export paths.
+- Added runtime demo mode toggle behavior:
+  - Live quota/auth display state is snapshotted before enabling demo mode.
+  - Bundled demo data is applied while demo mode is active.
+  - Disabling demo mode restores previous live state or starts live runtime if the app was launched in demo mode.
+  - Demo mode cannot be enabled while a device-code sign-in flow is active.
 - Confirmed `scripts/test.sh` passes:
-  - 28 tests passed.
+  - 30 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`
@@ -39,7 +44,7 @@
   - `artifacts/evidence/macos-dev/demo-diagnostics.json`
 - Confirmed `scripts/package-windows.sh` publishes a self-contained Windows package:
   - `dist/TokenCoffeeWin-win-x64.zip`
-  - Current local package output: 112M zip, 302M publish directory.
+  - Current local package output: 113M zip, 301M publish directory.
 - Found RegionShot visible-window capture is not reliable for this Avalonia surface because it can include background pixels. ScreenCaptureKit frontmost-window capture works.
 - Found RegionShot AX pressing cannot currently click the in-panel Avalonia menu button because the exposed element tree only resolves the window chrome group at those coordinates. A useful RegionShot improvement would be a raw coordinate click fallback for visible UI that is not AX-addressable.
 

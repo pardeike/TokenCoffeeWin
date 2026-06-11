@@ -111,10 +111,10 @@ public sealed class DashboardView : Border, IDisposable
             model.CanPerformAuthenticationMenuAction));
         flyout.Items.Add(MenuItem("Close Window", menuActions.ClosePanel));
         flyout.Items.Add(MenuItem("Export Forecast Diagnostics", menuActions.ExportForecastDiagnostics));
-        if (model.IsDemoMode)
-        {
-            flyout.Items.Add(MenuItem("Demo mode", () => { }, enabled: false));
-        }
+        flyout.Items.Add(MenuItem(
+            model.DemoModeMenuTitle,
+            menuActions.ToggleDemoMode,
+            model.CanToggleDemoMode));
 
         flyout.Items.Add(new Separator());
         flyout.Items.Add(MenuItem("Quit Token Coffee", menuActions.Quit));
