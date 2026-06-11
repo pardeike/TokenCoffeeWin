@@ -13,6 +13,9 @@ internal sealed record AppPalette(
     IBrush Green,
     IBrush Orange,
     IBrush Red,
+    IBrush DayBand,
+    IBrush OverLimitBand,
+    IBrush ForecastCorridor,
     IBrush SegmentSelected,
     IBrush SegmentBackground);
 
@@ -28,6 +31,9 @@ internal static class AppTheme
         new SolidColorBrush(Color.FromRgb(36, 145, 65)),
         new SolidColorBrush(Color.FromRgb(217, 126, 0)),
         new SolidColorBrush(Color.FromRgb(215, 57, 57)),
+        new SolidColorBrush(Color.FromArgb(10, 0, 0, 0)),
+        new SolidColorBrush(Color.FromArgb(12, 215, 57, 57)),
+        new SolidColorBrush(Color.FromArgb(22, 215, 57, 57)),
         new SolidColorBrush(Color.FromRgb(255, 255, 255)),
         new SolidColorBrush(Color.FromRgb(228, 228, 228)));
 
@@ -41,6 +47,9 @@ internal static class AppTheme
         new SolidColorBrush(Color.FromRgb(88, 196, 113)),
         new SolidColorBrush(Color.FromRgb(255, 179, 64)),
         new SolidColorBrush(Color.FromRgb(255, 78, 98)),
+        new SolidColorBrush(Color.FromArgb(12, 255, 255, 255)),
+        new SolidColorBrush(Color.FromArgb(14, 255, 78, 98)),
+        new SolidColorBrush(Color.FromArgb(26, 255, 78, 98)),
         new SolidColorBrush(Color.FromRgb(86, 88, 94)),
         new SolidColorBrush(Color.FromRgb(50, 52, 58)));
 

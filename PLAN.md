@@ -33,13 +33,14 @@ Implemented:
 - Mockable Codex client boundary for model tests.
 - Tested sign-in lifecycle transitions for cancellation, abandoned-login start retry, and refresh while device-code login is active.
 - C# port of the macOS app's TokenUsageForecast-style projection, including burst-aware projection and cycle-run forecast structures.
+- Graph rendering uses alternating day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Demo diagnostics export command.
 - Release checklist and evidence index.
 - Package verification script.
 
 Not complete yet:
 
-- Graph rendering still does not draw the full forecast corridor/segments from the cycle forecast.
+- Graph rendering still needs real Windows display-scaling feedback and possible visual tuning.
 - Windows tray/window behavior proven on real Windows.
 - Real Codex sign-in and usage fetch proven on real Windows.
 - Power behavior proven with `powercfg /requests`.
@@ -161,6 +162,7 @@ Acceptance:
 
 - `scripts/capture-local-demo.sh` produces good forced-light and forced-dark screenshots.
 - No clipped text at 480x272 in the demo scenario.
+- Local screenshots show the forecast corridor and low/high segment lines.
 - First Windows tester screenshots show acceptable layout at common scaling values.
 
 ### 4. Tray and Window Behavior

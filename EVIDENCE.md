@@ -9,8 +9,8 @@ This file indexes proof collected for TokenCoffeeWin. Keep raw logs out of git u
 | Date | Artifact | Proves |
 | --- | --- | --- |
 | 2026-06-11 | `artifacts/evidence/macos-dev/empty-window-sck.png` | Avalonia app can show a basic window on the Mac development harness. |
-| 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard.png` | Deterministic dashboard renders in forced light theme in the local harness. |
-| 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard-dark.png` | Deterministic dashboard renders in forced dark theme in the local harness. |
+| 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard.png` | Deterministic dashboard renders in forced light theme, including forecast corridor and low/high segment lines. |
+| 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard-dark.png` | Deterministic dashboard renders in forced dark theme, including forecast corridor and low/high segment lines. |
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-diagnostics.json` | Demo projection, cycle-run forecast summary, input sample summary, and snapshot diagnostics export from the local harness. |
 
 Current local evidence command:

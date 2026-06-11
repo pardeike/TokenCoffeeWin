@@ -20,6 +20,7 @@
 - Added a mockable Codex client boundary and test dispatcher so model behavior can be tested without Windows or an Avalonia UI loop.
 - Added model tests for Codex sign-in cancellation, abandoned-login start retry, friendly abandoned-login error text, and refresh while device-code login is active.
 - Ported the macOS app's TokenUsageForecast-style core projection to C#, including current-window filtering, burst-aware projection, cycle-run forecast segments, corridor points, and forecast diagnostics summary.
+- Updated `QuotaGraphControl` to render day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Confirmed `scripts/test.sh` passes:
   - 24 tests passed.
 - Confirmed `scripts/package-windows.sh` publishes a self-contained Windows package:
@@ -30,6 +31,6 @@
 
 - Work through `PLAN.md` parity items before calling the app converted.
 - Manually exercise live sign-in/cancel/retry paths in the macOS harness before asking Windows friends to test the real Codex flow.
-- Use the new cycle forecast segment/corridor data in `QuotaGraphControl`.
+- Keep graph visual tuning open until Windows display-scaling screenshots are available.
 - Improve tray behavior after first friend feedback from real Windows.
 - Add Windows screenshots from friend testing, especially tray placement, display scaling, and dark-mode behavior.
