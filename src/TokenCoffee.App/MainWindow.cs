@@ -6,14 +6,17 @@ namespace TokenCoffee.App;
 
 public sealed class MainWindow : Window
 {
+    public const int PanelWidth = 480;
+    public const int PanelHeight = 272;
+
     public MainWindow(AppModel model, PanelMenuActions? menuActions = null)
     {
-        Width = 480;
-        Height = 272;
-        MinWidth = 480;
-        MinHeight = 272;
-        MaxWidth = 480;
-        MaxHeight = 272;
+        Width = PanelWidth;
+        Height = PanelHeight;
+        MinWidth = PanelWidth;
+        MinHeight = PanelHeight;
+        MaxWidth = PanelWidth;
+        MaxHeight = PanelHeight;
         CanResize = false;
         ShowInTaskbar = !OperatingSystem.IsWindows();
         WindowDecorations = OperatingSystem.IsWindows()
@@ -43,7 +46,7 @@ public sealed class MainWindow : Window
         var screen = Screens.Primary?.WorkingArea;
         if (screen is { } area)
         {
-            Position = new PixelPoint(area.Right - 500, area.Bottom - 292);
+            Position = PanelPlacement.NearBottomRight(area, new PixelSize(PanelWidth, PanelHeight));
         }
 
         Show();

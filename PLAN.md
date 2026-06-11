@@ -26,6 +26,7 @@ Implemented:
 - Self-contained `win-x64` publish from macOS.
 - Basic tray app wiring for Windows.
 - Shared panel/tray menu action set with Open/Close, Log in/Log out state, About, diagnostics export, Enable/Disable Demo Mode, and Quit.
+- Local panel placement helper that positions the dashboard near the bottom-right working area and clamps it on-screen for narrow, short, and negative-coordinate monitor cases.
 - Basic Codex native auth and usage client.
 - DPAPI-backed token store on Windows and JSON dev token store on non-Windows.
 - Local tests for JSON dev token persistence, token deletion, and Codex logout clearing stored tokens.
@@ -55,7 +56,7 @@ Not complete yet:
 - Real Windows evidence for settings persistence and panel-open refresh behavior.
 - Live login cancellation/restart behavior proven against the real Codex service.
 - Tray menu actions proven on real Windows.
-- Windows screenshots for display scaling, light/dark mode, tray placement, and real usage.
+- Windows screenshots for display scaling, light/dark mode, tray placement, panel placement, and real usage.
 
 ## Development Rules
 
@@ -189,6 +190,7 @@ Acceptance:
 
 Acceptance:
 
+- Local placement tests cover the bottom-right working-area calculation and on-screen clamping.
 - Friend screenshots confirm tray icon, tray menu, panel placement, and dark-mode panel.
 - Friend tester confirms Open/Close, About, Export Forecast Diagnostics, Log in/Log out, and Quit actions behave as expected.
 - No obvious duplicate windows or orphaned tray icons after quit.

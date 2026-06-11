@@ -30,6 +30,7 @@
   - Quit.
 - Added active/off tray icon and tooltip state updates tied to the selected power mode.
 - Added tests for authentication menu state and default diagnostics export paths.
+- Added local panel placement tests for bottom-right working-area placement, narrow/short working-area clamping, and negative-coordinate monitor areas.
 - Added runtime demo mode toggle behavior:
   - Live quota/auth display state is snapshotted before enabling demo mode.
   - Bundled demo data is applied while demo mode is active.
@@ -62,7 +63,7 @@
   - Opening the panel refreshes quota when no recent refresh exists.
   - Opening the panel does not refresh quota immediately after a recent refresh.
 - Confirmed `scripts/test.sh` passes:
-  - 47 tests passed.
+  - 51 tests passed.
 - Refreshed local RegionShot evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`
@@ -80,4 +81,4 @@
 - Manually exercise live sign-in/cancel/retry paths against the real Codex service before asking Windows friends to test the full flow.
 - Keep graph visual tuning open until Windows display-scaling screenshots are available.
 - Improve tray behavior after first friend feedback from real Windows, especially tray menu actions and active/off icon state.
-- Add Windows screenshots from friend testing, especially tray placement, display scaling, and dark-mode behavior.
+- Add Windows screenshots from friend testing, especially tray placement, panel placement, display scaling, and dark-mode behavior.

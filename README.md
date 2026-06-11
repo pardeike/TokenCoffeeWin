@@ -22,6 +22,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - Forecasting uses a C# port of the macOS app's TokenUsageForecast-style projection, including cycle-run segment/corridor data used by the graph.
 - The demo graph renders day bands, over-limit shading, forecast corridor fill, and low/high forecast segment lines.
 - The tray and in-panel menus share actions for Open/Close, About, Log in/Log out, Export Forecast Diagnostics, Enable/Disable Demo Mode, and Quit.
+- The tray panel placement math is locally tested to clamp the dashboard inside the screen working area.
 - Windows power requests are isolated behind a Windows-only controller.
 - Preferred power mode is persisted locally.
 - AppModel tests cover preferred power mode load/save and panel-open quota refresh throttling.

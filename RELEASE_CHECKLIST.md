@@ -48,6 +48,7 @@ Required evidence:
 - Windows version, architecture, and display scaling.
 - Tray icon screenshot.
 - Tray menu screenshot.
+- Dashboard placement result showing it opens fully on-screen near the taskbar notification area.
 - Tray menu action result for Open/Close, About, Export Forecast Diagnostics, Log in/Log out, Enable/Disable Demo Mode, and Quit.
 - Dashboard screenshot in light mode.
 - Dashboard screenshot in dark mode.
