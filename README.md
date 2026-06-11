@@ -16,6 +16,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 - Sign-in lifecycle handling for cancellation and abandoned-login retry has local model tests.
 - Forecasting uses a C# port of the macOS app's TokenUsageForecast-style projection, including cycle-run segment/corridor data used by the graph.
 - The demo graph renders day bands, over-limit shading, forecast corridor fill, and low/high forecast segment lines.
+- The tray and in-panel menus share actions for Open/Close, About, Log in/Log out, Export Forecast Diagnostics, demo state, and Quit.
 - Windows power requests are isolated behind a Windows-only controller.
 - Preferred power mode is persisted locally.
 - Demo forecast diagnostics can be exported from the command line.
@@ -67,6 +68,12 @@ The script writes:
 
 ```text
 artifacts/evidence/macos-dev/demo-diagnostics.json
+```
+
+The app menu action writes forecast diagnostics to the default local diagnostics folder. On Windows that path is:
+
+```text
+%LocalAppData%\TokenCoffee\Diagnostics\TokenCoffee-ForecastDiagnostics-YYYYMMDD-HHMMSS.json
 ```
 
 ## Test

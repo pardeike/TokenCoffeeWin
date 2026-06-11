@@ -4,7 +4,7 @@ This file indexes proof collected for TokenCoffeeWin. Keep raw logs out of git u
 
 ## Local macOS Harness
 
-`scripts/test.sh` passed with 24 tests after the forecasting parity increment.
+`scripts/test.sh` passed with 28 tests after the panel/tray menu action increment.
 
 | Date | Artifact | Proves |
 | --- | --- | --- |
@@ -12,12 +12,29 @@ This file indexes proof collected for TokenCoffeeWin. Keep raw logs out of git u
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard.png` | Deterministic dashboard renders in forced light theme, including forecast corridor and low/high segment lines. |
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-dashboard-dark.png` | Deterministic dashboard renders in forced dark theme, including forecast corridor and low/high segment lines. |
 | 2026-06-11 | `artifacts/evidence/macos-dev/demo-diagnostics.json` | Demo projection, cycle-run forecast summary, input sample summary, and snapshot diagnostics export from the local harness. |
+| 2026-06-11 | `scripts/test.sh` | Model tests cover sign-in lifecycle, authentication menu state, forecast projection, diagnostics export shape, and default diagnostics path generation. |
 
 Current local evidence command:
 
 ```sh
+scripts/test.sh
 scripts/capture-local-demo.sh
 scripts/export-demo-diagnostics.sh
+```
+
+## Local Windows Package
+
+`scripts/package-windows.sh` passed on 2026-06-11 and produced:
+
+```text
+dist/TokenCoffeeWin-win-x64.zip
+```
+
+Latest observed sizes:
+
+```text
+112M dist/TokenCoffeeWin-win-x64.zip
+302M dist/publish-win-x64
 ```
 
 ## Windows Friend Evidence
@@ -34,4 +51,4 @@ Each accepted packet should include the Windows version, display scaling, screen
 
 ## Current Limits
 
-Local macOS evidence does not prove Windows tray behavior, taskbar placement, DPAPI persistence, SmartScreen behavior, or Windows power requests.
+Local macOS evidence does not prove Windows tray behavior, taskbar placement, tray menu interaction, DPAPI persistence, SmartScreen behavior, or Windows power requests.

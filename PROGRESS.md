@@ -21,16 +21,32 @@
 - Added model tests for Codex sign-in cancellation, abandoned-login start retry, friendly abandoned-login error text, and refresh while device-code login is active.
 - Ported the macOS app's TokenUsageForecast-style core projection to C#, including current-window filtering, burst-aware projection, cycle-run forecast segments, corridor points, and forecast diagnostics summary.
 - Updated `QuotaGraphControl` to render day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
+- Added shared panel/tray menu actions:
+  - Open/Close.
+  - Log in/Log out title and enabled state from the model.
+  - About window.
+  - Forecast diagnostics export to the default local diagnostics folder.
+  - Demo mode indicator.
+  - Quit.
+- Added active/off tray icon and tooltip state updates tied to the selected power mode.
+- Added tests for authentication menu state and default diagnostics export paths.
 - Confirmed `scripts/test.sh` passes:
-  - 24 tests passed.
+  - 28 tests passed.
+- Refreshed local RegionShot evidence:
+  - `artifacts/evidence/macos-dev/demo-dashboard.png`
+  - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`
+- Refreshed demo forecast diagnostics:
+  - `artifacts/evidence/macos-dev/demo-diagnostics.json`
 - Confirmed `scripts/package-windows.sh` publishes a self-contained Windows package:
   - `dist/TokenCoffeeWin-win-x64.zip`
+  - Current local package output: 112M zip, 302M publish directory.
 - Found RegionShot visible-window capture is not reliable for this Avalonia surface because it can include background pixels. ScreenCaptureKit frontmost-window capture works.
+- Found RegionShot AX pressing cannot currently click the in-panel Avalonia menu button because the exposed element tree only resolves the window chrome group at those coordinates. A useful RegionShot improvement would be a raw coordinate click fallback for visible UI that is not AX-addressable.
 
 ## Next
 
 - Work through `PLAN.md` parity items before calling the app converted.
 - Manually exercise live sign-in/cancel/retry paths in the macOS harness before asking Windows friends to test the real Codex flow.
 - Keep graph visual tuning open until Windows display-scaling screenshots are available.
-- Improve tray behavior after first friend feedback from real Windows.
+- Improve tray behavior after first friend feedback from real Windows, especially tray menu actions and active/off icon state.
 - Add Windows screenshots from friend testing, especially tray placement, display scaling, and dark-mode behavior.

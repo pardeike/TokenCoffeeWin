@@ -25,6 +25,7 @@ Implemented:
 - RegionShot screenshot evidence for forced light and forced dark mode.
 - Self-contained `win-x64` publish from macOS.
 - Basic tray app wiring for Windows.
+- Shared panel/tray menu action set with Open/Close, Log in/Log out state, About, diagnostics export, demo indicator, and Quit.
 - Basic Codex native auth and usage client.
 - DPAPI-backed token store on Windows and JSON dev token store on non-Windows.
 - Local JSONL quota sample store.
@@ -35,6 +36,7 @@ Implemented:
 - C# port of the macOS app's TokenUsageForecast-style projection, including burst-aware projection and cycle-run forecast structures.
 - Graph rendering uses alternating day bands, over-limit shading, forecast corridor fill, and low/high forecast segments from the cycle forecast.
 - Demo diagnostics export command.
+- About window.
 - Release checklist and evidence index.
 - Package verification script.
 
@@ -46,7 +48,7 @@ Not complete yet:
 - Power behavior proven with `powercfg /requests`.
 - Real Windows evidence for settings persistence and panel-open refresh behavior.
 - Live login cancellation/restart behavior proven against the real Codex service.
-- About/menu/diagnostic actions matching the macOS app.
+- Tray menu actions proven on real Windows.
 - Windows screenshots for display scaling, light/dark mode, tray placement, and real usage.
 
 ## Development Rules
@@ -173,16 +175,18 @@ Acceptance:
   - Right click opens a menu.
   - Window positions near the taskbar tray area and remains on screen with display scaling.
   - Active/off tray icon updates when power mode changes.
-- Add menu actions:
+- Keep menu actions aligned across the tray menu and in-panel menu:
   - Open/Close.
   - Log in/Log out with correct enabled state.
   - About.
   - Quit.
-  - Optional diagnostic/demo entries.
+  - Forecast diagnostics export.
+  - Demo indicator in demo mode.
 
 Acceptance:
 
 - Friend screenshots confirm tray icon, tray menu, panel placement, and dark-mode panel.
+- Friend tester confirms Open/Close, About, Export Forecast Diagnostics, Log in/Log out, and Quit actions behave as expected.
 - No obvious duplicate windows or orphaned tray icons after quit.
 
 ### 5. Windows Power Behavior

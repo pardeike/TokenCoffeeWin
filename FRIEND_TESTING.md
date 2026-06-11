@@ -11,9 +11,13 @@ Useful feedback:
 - Whether the tray icon appears in the notification area or overflow menu.
 - Whether left click opens and closes the dashboard.
 - Whether right click opens the menu.
+- Whether the tray menu includes Open/Close, About, Export Forecast Diagnostics, Log in or Log out, and Quit.
+- Whether Export Forecast Diagnostics creates a JSON file under `%LocalAppData%\TokenCoffee\Diagnostics`.
+- Whether the tray icon/tooltip changes when switching between `Off`, `Keep PC awake`, and `Keep screen on`.
 - Whether the preferred power mode survives app restart.
 - Screenshot of the dashboard in demo mode.
 - Screenshot of the dashboard with Windows app mode set to Dark.
+- Screenshot of the tray menu.
 - Screenshot of the dashboard after real sign-in, if they are comfortable testing that.
 - Output of `powercfg /requests` while `Keep PC awake` is active.
 - Output of `powercfg /requests` after switching back to `Off`.
