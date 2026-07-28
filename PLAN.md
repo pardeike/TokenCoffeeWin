@@ -22,7 +22,7 @@ Implemented:
 
 - .NET/Avalonia solution with a macOS development harness and a Windows target.
 - Deterministic demo dashboard.
-- RegionShot screenshot evidence for forced light and forced dark mode.
+- BrrainzTools screenshot evidence for forced light and forced dark mode.
 - Self-contained `win-x64` publish from macOS.
 - Packaged `README-Windows.txt` copied into the zip with run instructions, unsigned-build notice, and friend-test checklist.
 - Basic tray app wiring for Windows.

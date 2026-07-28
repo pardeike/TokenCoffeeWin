@@ -36,7 +36,7 @@ This is a working MVP scaffold, not full feature parity with the macOS app yet. 
 ## Requirements
 
 - .NET 10 SDK
-- `regionshot` on PATH for local screenshot evidence
+- `brrainztools` on PATH for local screenshot evidence
 
 No Windows license, Visual Studio license, CrossOver license, VM, or paid cloud runner is required for local development.
 
@@ -54,7 +54,7 @@ This runs the macOS development harness with deterministic demo data.
 scripts/capture-local-demo.sh
 ```
 
-The script builds the app, launches forced-light and forced-dark demo runs, captures the frontmost Avalonia window with RegionShot, and writes artifacts to:
+The script builds the app, launches forced-light and forced-dark demo runs, captures the frontmost Avalonia window with BrrainzTools, and writes artifacts to:
 
 ```text
 artifacts/evidence/macos-dev/
@@ -70,7 +70,7 @@ artifacts/evidence/macos-dev/signin-device-code.png
 artifacts/evidence/macos-dev/signin-cancelled.png
 ```
 
-Use ScreenCaptureKit window capture for Avalonia. RegionShot visible-window capture can include background pixels for this app surface.
+Use ScreenCaptureKit window capture for Avalonia. BrrainzTools visible-window capture can include background pixels for this app surface.
 
 ## Sign-In Smoke Evidence
 

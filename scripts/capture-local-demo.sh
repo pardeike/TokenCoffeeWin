@@ -36,7 +36,7 @@ capture_dashboard() {
 
   for _ in $(seq 1 40); do
     app_pid="$(pgrep -P "$runner_pid" -f 'TokenCoffee.App.*--demo' | head -n 1 || true)"
-    if [[ -n "$app_pid" ]] && regionshot --app "$app_pid" >/dev/null 2>&1; then
+    if [[ -n "$app_pid" ]] && brrainztools --app "$app_pid" >/dev/null 2>&1; then
       break
     fi
     sleep 0.25
@@ -47,8 +47,8 @@ capture_dashboard() {
     exit 1
   fi
 
-  regionshot --app "$app_pid" --frontmost-window --output "$image"
-  regionshot --ascii "$image" --ascii-width 120 --ascii-max-height 80 | sed 's/[[:blank:]]*$//' > "$text"
+  brrainztools --app "$app_pid" --frontmost-window --output "$image"
+  brrainztools --ascii "$image" --ascii-width 120 --ascii-max-height 80 | sed 's/[[:blank:]]*$//' > "$text"
   cleanup
 }
 

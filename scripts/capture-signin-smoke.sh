@@ -22,8 +22,8 @@ trap cleanup EXIT
 capture_and_text() {
   local image="$1"
   local text="$2"
-  regionshot --app "$app_pid" --frontmost-window --output "$image" >/dev/null
-  regionshot --ascii "$image" --ascii-width 120 --ascii-max-height 80 | sed 's/[[:blank:]]*$//' > "$text"
+  brrainztools --app "$app_pid" --frontmost-window --output "$image" >/dev/null
+  brrainztools --ascii "$image" --ascii-width 120 --ascii-max-height 80 | sed 's/[[:blank:]]*$//' > "$text"
 }
 
 wait_for_text() {
@@ -46,11 +46,11 @@ wait_for_text() {
 press_button() {
   local title="$1"
   local fallback_point="$2"
-  if regionshot --app "$app_pid" --frontmost-window --press --role AXButton --title "$title" >/dev/null 2>&1; then
+  if brrainztools --app "$app_pid" --frontmost-window --press --role AXButton --title "$title" >/dev/null 2>&1; then
     return 0
   fi
 
-  regionshot --app "$app_pid" --frontmost-window --press-at "$fallback_point" >/dev/null
+  brrainztools --app "$app_pid" --frontmost-window --press-at "$fallback_point" >/dev/null
 }
 
 dotnet run --project src/TokenCoffee.App/TokenCoffee.App.csproj \
@@ -65,7 +65,7 @@ runner_pid="$!"
 
 for _ in $(seq 1 40); do
   app_pid="$(pgrep -P "$runner_pid" -f 'TokenCoffee.App.*--mock-codex-auth' | head -n 1 || true)"
-  if [[ -n "$app_pid" ]] && regionshot --app "$app_pid" >/dev/null 2>&1; then
+  if [[ -n "$app_pid" ]] && brrainztools --app "$app_pid" >/dev/null 2>&1; then
     break
   fi
   sleep 0.25

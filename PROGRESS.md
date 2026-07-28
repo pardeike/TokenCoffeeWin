@@ -6,9 +6,9 @@
 - Added `PLAN.md` to track the remaining feature-parity work. Current state is a working MVP scaffold, not full parity with the macOS app.
 - Added repo-local `AGENTS.md` with development, evidence, and documentation rules for the Windows port.
 - Added `RELEASE_CHECKLIST.md` and `EVIDENCE.md` to make the release/evidence cycle explicit.
-- Added a fail-fast empty-window milestone and captured it with RegionShot:
+- Added a fail-fast empty-window milestone and captured it with BrrainzTools:
   - `artifacts/evidence/macos-dev/empty-window-sck.png`
-- Added a deterministic demo dashboard and captured it with RegionShot:
+- Added a deterministic demo dashboard and captured it with BrrainzTools:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
 - Enlarged the selected power segment so the active tab fills its full cell.
 - Added light/dark theme plumbing through Avalonia's effective theme and captured forced light/dark evidence:
@@ -91,7 +91,7 @@
 - Avoided creating a native Windows power request handle when applying initial `Off`.
 - Confirmed `scripts/test.sh` passes:
   - 66 tests passed.
-- Refreshed local RegionShot evidence:
+- Refreshed local BrrainzTools evidence:
   - `artifacts/evidence/macos-dev/demo-dashboard.png`
   - `artifacts/evidence/macos-dev/demo-dashboard-dark.png`
   - `artifacts/evidence/macos-dev/signin-needs-signin.png`
@@ -102,8 +102,8 @@
 - Confirmed `scripts/package-windows.sh` publishes a self-contained Windows package:
   - `dist/TokenCoffeeWin-win-x64.zip`
   - Current local package output: 112M zip, 301M publish directory.
-- Found RegionShot visible-window capture is not reliable for this Avalonia surface because it can include background pixels. ScreenCaptureKit frontmost-window capture works.
-- Found RegionShot selector pressing cannot currently click the in-panel Avalonia menu button because the exposed element tree only resolves the window chrome group at those coordinates. The newer raw `--press-at` fallback works for the sign-in smoke path.
+- Found BrrainzTools visible-window capture is not reliable for this Avalonia surface because it can include background pixels. ScreenCaptureKit frontmost-window capture works.
+- Found BrrainzTools selector pressing cannot currently click the in-panel Avalonia menu button because the exposed element tree only resolves the window chrome group at those coordinates. The newer raw `--press-at` fallback works for the sign-in smoke path.
 
 ## Next
 
